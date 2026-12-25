@@ -1,0 +1,20 @@
+{
+  "name": "t17-virtual-run",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Game chạy bộ và đạp xe 3D, chạy offline",
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/app": "9.0.3",
+    "@capacitor/core": "9.2.1",
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1",
+    "esbuild": "0.28.2"
+  }
+}
