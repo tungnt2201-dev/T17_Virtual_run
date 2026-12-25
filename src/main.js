@@ -109,6 +109,7 @@ import { ui, setWatch, tip } from './ui/menu.js';
     rider(0);
     draw();
     tip();
+    console.info('T17 sẵn sàng sau ' + Math.round(performance.now()) + ' ms');
     $('load').classList.add('off');
     setTimeout(() => $('load').remove(), 900);
     let last = performance.now(),
@@ -183,7 +184,7 @@ import { ui, setWatch, tip } from './ui/menu.js';
     };
     requestAnimationFrame(loop);
   } catch (e) {
-    console.error(e);
+    console.error('T17 lỗi dựng cảnh: ' + (e.stack || e));
     $('lt').textContent = 'Không dựng được cảnh 3D trên máy này: ' + e.message;
   }
 })();
