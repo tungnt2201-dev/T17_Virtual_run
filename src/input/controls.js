@@ -3,6 +3,7 @@ import { $, rd } from '../world/core.js';
 import { snd } from '../world/ambience.js';
 import { jump } from '../game/physics.js';
 import { keys } from '../game/player.js';
+import { joySteer } from './steer.js';
 import { FLY } from '../game/camera.js';
 import { wd, closeWd } from '../ui/wardrobe.js';
 import { ui, act } from '../ui/menu.js';
@@ -130,7 +131,7 @@ document.querySelectorAll('[data-a]').forEach((b) =>
       dy = e.clientY - p.y,
       d = Math.hypot(dx, dy);
     p.m = Math.max(p.m, d);
-    if (own === null && d > 12 && e.timeStamp - p.t > 200) {
+    if (own === null && d > 14 && e.timeStamp - p.t > 200) {
       own = e.pointerId;
       state.intro = Math.max(state.intro, FLY);
       joy.style.cssText = `display:block;left:${p.x}px;top:${p.y}px`;
@@ -138,10 +139,9 @@ document.querySelectorAll('[data-a]').forEach((b) =>
     if (own === e.pointerId) {
       const k = Math.min(1, 42 / Math.max(d, 1));
       knob.style.transform = `translate(${dx * k}px,${dy * k}px)`;
-      const ax = dx / 55;
-      state.joyX = Math.abs(ax) < 0.18 ? 0 : Math.max(-1, Math.min(1, (ax - Math.sign(ax) * 0.18) * 1.2));
-      keys.up = dy < 18;
-      keys.db = dy > 34;
+      state.joyX = joySteer(dx);
+      keys.up = dy < 26;
+      keys.db = dy > 48;
     }
   });
   const end = (e) => {
@@ -157,7 +157,7 @@ document.querySelectorAll('[data-a]').forEach((b) =>
       dy = e.clientY - p.y,
       t = e.timeStamp - p.t;
     state.intro = Math.max(state.intro, FLY);
-    if (dy < -36 && -dy > Math.abs(dx) * 1.2 && t < 450) {
+    if (dy < -48 && -dy > Math.abs(dx) * 1.2 && t < 450) {
       jump();
       $('tip').classList.remove('on');
     } else if (p.m < 12 && t < 320) {

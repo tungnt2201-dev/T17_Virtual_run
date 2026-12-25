@@ -5,6 +5,7 @@ import { Athlete } from '../character/athlete.js';
 import { state } from '../state.js';
 import { save } from '../storage/index.js';
 import { motion } from '../input/motion.js';
+import { SENS, holdSteer, smoothSteer, yawRate } from '../input/steer.js';
 import { $, PI, NU, U, TOD } from '../world/core.js';
 import { paths, lake, axN, axis, solids } from '../world/solids.js';
 import { actors } from '../npc/crowd.js';
@@ -71,7 +72,7 @@ let sgT = 0;
 let sgA = false;
 function autoSig(dt, B, tn) {
   if (state.pads === 1 || state.auto) return;
-  const t = Math.abs(tn) > 0.55 && B && state.speed > 1 ? Math.sign(tn) : 0;
+  const t = Math.abs(tn) > 0.42 && B && state.speed > 1 ? Math.sign(tn) : 0;
   if (t) {
     sgT = Math.max(0, sgT) + dt;
     if (sgT > 0.35 && sig !== -t) {
@@ -108,8 +109,12 @@ export function step(dt) {
     showUse();
   }
   const B = state.mode === 'bike';
+  const dir = (keys.left ? 1 : 0) - (keys.right ? 1 : 0);
+  held = dir && dir === heldDir ? held + dt : 0;
+  heldDir = dir;
   let up = keys.up,
-    tn = Math.max(-1, Math.min(1, (keys.left ? 1 : 0) - (keys.right ? 1 : 0) - state.joyX));
+    tn = Math.max(-1, Math.min(1, holdSteer(dir, held) - state.joyX)),
+    self = false; // đang tự lái theo đường
   const ext = motion.source.external; // tốc độ đến từ cảm biến hoặc file: bỏ qua ga và phanh, tự lái
   const brk = !ext && (keys.brake || (keys.db && state.speed > 0.05)),
     dn = !ext && (keys.down || (keys.db && (state.speed < -0.05 || revT > 0.5)));
@@ -147,6 +152,7 @@ export function step(dt) {
       let e = h - state.heading;
       e = Math.atan2(Math.sin(e), Math.cos(e));
       tn = Math.max(-1, Math.min(1, e * 2.2));
+      self = true;
     }
   }
   const max = MAXV() * SLOW[state.mode][state.surf],
@@ -158,12 +164,16 @@ export function step(dt) {
     up = state.speed > 0.05;
   } else state.speed = m0.speed;
   braking = !!(brk || dn) && Math.abs(state.speed) > 0.05;
-  steer += (tn - steer) * Math.min(1, dt * 6);
+  steer = self ? steer + (tn - steer) * Math.min(1, dt * 6) : smoothSteer(steer, tn, dt);
   const v = Math.abs(state.speed),
     dh =
       steer *
       dt *
-      (B ? Math.min(1.35, 0.55 + v * 0.3) / (1 + Math.max(0, v - 5) * 0.12) : 2.1) *
+      (!self
+        ? yawRate(B, v, SENS[state.sens])
+        : B
+          ? Math.min(1.35, 0.55 + v * 0.3) / (1 + Math.max(0, v - 5) * 0.12)
+          : 2.1) *
       (v > 0.2 || !B ? 1 : 0.6) *
       (state.speed < 0 ? -1 : 1);
   state.heading += dh;
@@ -293,3 +303,6 @@ export function rider(dt) {
 
 state.watch = +save.get('watch', 1) % 3;
 state.pads = +save.get('pads', 0) % 3;
+state.sens = +save.get('sens', 1) % 3;
+let held = 0, // đã giữ nút rẽ bao lâu
+  heldDir = 0;

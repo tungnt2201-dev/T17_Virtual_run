@@ -1,12 +1,14 @@
-"""So bản mới với legacy/: cùng hạt ngẫu nhiên, cùng thao tác -> phải cùng vị trí, cùng ảnh."""
+"""So bản mới với legacy/: cùng hạt ngẫu nhiên, cùng thao tác -> phải cùng vị trí, cùng ảnh.
+Không gồm rẽ bằng tay: độ nhạy lái đã đổi có chủ ý (xem tests/unit/steer.test.js)."""
 import pathlib,sys,json,base64
 import numpy as np,cv2
 from playwright.sync_api import sync_playwright
 R=pathlib.Path(__file__).resolve().parents[2]
 SEED="(()=>{let s=12345;Math.random=()=>{s=(s*1664525+1013904223)%4294967296;return s/4294967296}})()"
-KICH=[('chay',"A.set({mode:'run',v:0});A.keys.up=true",120),('re trai',"A.keys.left=true",40),('thang',"A.keys.left=false",80),('phanh',"A.keys.up=false;A.keys.brake=true",40),
- ('xe',"A.keys.brake=false;A.set({mode:'bike',v:0});A.keys.up=true",150),('re phai',"A.keys.right=true",30),('nut gon phanh roi lui',"A.keys.right=false;A.keys.up=false;A.keys.db=true",130),
- ('tu di',"A.keys.db=false;A.auto(1)",400),('toi',"A.setTod(3)",60),('nhay',"A.auto(0);A.set({mode:'run',v:3});A.keys.up=true;JUMP()",12)]
+KICH=[('chay',"A.set({mode:'run',v:0});A.keys.up=true",120),('phanh',"A.keys.up=false;A.keys.brake=true",40),
+ ('nhay',"A.keys.brake=false;A.set({mode:'run',v:3});A.keys.up=true;JUMP()",12),
+ ('xe',"A.keys.brake=false;A.set({mode:'bike',v:0});A.keys.up=true",150),('nut gon phanh roi lui',"A.keys.right=false;A.keys.up=false;A.keys.db=true",130),
+ ('tu di',"A.keys.db=false;A.auto(1)",400),('toi',"A.setTod(3)",60)]
 def chay(p,f):
     b=p.chromium.launch(args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
     pg=b.new_page(viewport={'width':390,'height':700});e=[];pg.on('pageerror',lambda x:e.append(str(x)));pg.add_init_script(SEED)

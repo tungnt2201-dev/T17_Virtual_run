@@ -29,6 +29,7 @@ export const ui = () => {
   $('mute').setAttribute('aria-pressed', snd.mute);
   $('mu').textContent = snd.mute ? 'Tắt' : 'Bật';
   $('pd').textContent = PN[state.pads];
+  $('sn').textContent = ['Êm', 'Vừa', 'Nhanh'][state.sens];
   $('fp').textContent = save.get('fps', true) ? 'Hiện' : 'Ẩn';
   $('fps').hidden = !save.get('fps', true);
   $('how').innerHTML = HOW[state.pads === 1 ? 1 : 0];
@@ -160,6 +161,9 @@ export const act = {
     snd.start();
     snd.mute = !snd.mute;
     snd.save();
+  },
+  sens() {
+    save.set('sens', (state.sens = (state.sens + 1) % 3));
   },
   fps() {
     save.set('fps', !save.get('fps', true));
