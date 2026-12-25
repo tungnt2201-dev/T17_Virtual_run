@@ -1,0 +1,13 @@
+[
+  { "id": "caugiay", "name": "Công viên Cầu Giấy", "kind": "Công viên", "level": 1, "ready": true, "text": "Vòng trong quanh hồ, vòng ngoài, sân tập, khu trẻ em" },
+  { "id": "thanhxuan", "name": "Hồ Thanh Xuân", "kind": "Công viên", "level": 4, "text": "Vòng quanh hồ, cao ốc, đèn tối" },
+  { "id": "thongnhat", "name": "Công viên Thống Nhất", "kind": "Công viên", "level": 6, "text": "Cây lớn, hồ Bảy Mẫu" },
+  { "id": "hoankiem", "name": "Hồ Hoàn Kiếm", "kind": "Hồ", "level": 8, "text": "Tháp Rùa, phố đi bộ cuối tuần" },
+  { "id": "yenhoa", "name": "Yên Hòa", "kind": "Khu dân cư", "level": 9, "text": "Phố, ngõ, đèn đỏ, chợ sáng" },
+  { "id": "trunghoa", "name": "Trung Hòa – Nhân Chính", "kind": "Khu dân cư", "level": 11, "text": "Vỉa hè, khu tập thể, chung cư" },
+  { "id": "hotay", "name": "Hồ Tây", "kind": "Hồ", "level": 12, "text": "Chạy dài, đạp xe, gió hồ" },
+  { "id": "nghiado", "name": "Công viên Nghĩa Đô", "kind": "Công viên", "level": 3, "text": "Nhỏ, yên tĩnh" },
+  { "id": "hoabinh", "name": "Công viên Hòa Bình", "kind": "Công viên", "level": 14, "text": "Rộng, điểm đích giải lớn" },
+  { "id": "yenso", "name": "Công viên Yên Sở", "kind": "Công viên", "level": 16, "text": "Đường dài, nhiều hồ" },
+  { "id": "mydinh", "name": "Mỹ Đình", "kind": "Khu dân cư", "level": 19, "text": "Đại lộ, sân vận động, marathon" }
+]

@@ -1,0 +1,26 @@
+{
+  "timeScale": 6,
+  "wake": 330,
+  "workUntil": 1020,
+  "sleepFrom": 1020,
+  "lateFrom": 1320,
+  "energy": {
+    "base": 100, "perLevel": 2,
+    "runEasy": 8, "runFast": 12, "walk": 2, "bikeEasy": 3, "bikeFast": 4.5,
+    "sleep": 70, "sleepLate": 45, "wakeMin": 45,
+    "tired": 20
+  },
+  "food": { "run": 3, "bike": 1.2, "hour": 3, "night": 20 },
+  "water": { "run": 7, "bike": 2.5, "hour": 2.5, "night": 15, "tap": 45 },
+  "sore": { "runEasy": 4.5, "runFast": 9, "walk": 0.6, "bike": 1.5, "jump": 0.3, "sleep": 17, "sleepLate": 9, "warn": 60, "max": 80 },
+  "form": { "start": 40, "train": 6, "idleAfter": 3, "idle": 5 },
+  "xp": { "run": 10, "walk": 5, "bike": 4 },
+  "speed": { "floor": 0.76, "span": 0.36, "easy": 0.76, "fastFrom": 0.86, "exhaustedRun": 1.5, "exhaustedBike": 2.2 },
+  "sit": { "energy": 5, "sore": 2, "perDay": 2 },
+  "acts": {
+    "breakfast": { "name": "Ăn sáng", "energy": 25, "food": 45, "water": 30, "minutes": 20, "from": 300, "to": 720 },
+    "dinner": { "name": "Ăn tối", "energy": 25, "food": 50, "water": 30, "minutes": 30, "from": 1020, "to": 1440 },
+    "stretch": { "name": "Giãn cơ", "energy": 5, "sore": 8, "minutes": 15, "perDay": 2, "from": 0, "to": 1440 },
+    "work": { "name": "Đi làm, ăn trưa", "energy": 25, "foodTo": 75, "waterTo": 80, "sore": 5, "from": 0, "to": 960 }
+  }
+}
