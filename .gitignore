@@ -1,0 +1,11 @@
+node_modules/
+legacy/v8/b.js
+legacy/v8/*.jpg
+__pycache__/
+*.apk
+*.aab
+*.jks
+*.keystore
+*.fit
+*.FIT
+.env
