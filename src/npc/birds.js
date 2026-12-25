@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { M } from '../maps/index.js';
 import * as K from '../world/things.js';
 import { state } from '../state.js';
 import { rnd, U, scene, std } from '../world/core.js';
@@ -23,8 +24,10 @@ export function makeFowl() {
     [axis[22][0] + 1.4, axis[22][1]],
     [paths[0].pts[70][0], paths[0].pts[70][1]],
     [paths[0].pts[330][0] + 1, paths[0].pts[330][1]],
-    [forecourt[10][0] * 0.5 + fountain.c[0] * 0.5, forecourt[10][1] * 0.5 + fountain.c[1] * 0.5],
-    [paths[3].pts[210][0], paths[3].pts[210][1]],
+    M.bank
+      ? [M.east.c[0] - 9, M.east.c[1] + 6]
+      : [forecourt[10][0] * 0.5 + fountain.c[0] * 0.5, forecourt[10][1] * 0.5 + fountain.c[1] * 0.5],
+    [...paths[3].pts[210 % paths[3].pts.length]],
   ];
   spots.forEach((s, k) => {
     for (let i = 0; i < [5, 7, 9][state.quality]; i++) {

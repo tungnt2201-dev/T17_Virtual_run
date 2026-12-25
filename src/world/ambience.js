@@ -1,4 +1,4 @@
-import * as M from '../maps/cau-giay.js';
+import { M } from '../maps/index.js';
 import * as G from './geo.js';
 import { Sound } from './sound.js';
 import { state } from '../state.js';
@@ -19,6 +19,8 @@ import {
   nearL,
   onRoad,
   lakeOut,
+  bank,
+  onDeck,
 } from './solids.js';
 import { trees, vf } from './plants.js';
 import { actors, traffic } from '../npc/crowd.js';
@@ -46,9 +48,10 @@ export const env = {
 state.eT = 1;
 export function surface(x, z) {
   if (G.dist(x, z, axis) < AXW / 2 || inC(x, z, east) || G.inside(x, z, forecourt) || onRoad(x, z)) return 0;
-  for (const p of paths) if (nearL(x, z, p, p.w / 2)) return p.kind === 'asphalt' ? 0 : 1;
+  for (const p of paths) if (nearL(x, z, p, p.w / 2)) return p.kind === 'asphalt' || p.flat ? 0 : 1;
   if (inC(x, z, plaza) || discs.some((d) => inC(x, z, d)) || G.dist(x, z, axis) < AXW / 2 + 3.05) return 1;
   if (!G.inside(x, z, park) || onRoad(x, z, 3.75)) return 1;
+  if (bank && G.inside(x, z, lakeOut)) return onDeck(x, z) || G.dist(x, z, bank.water, true) < 3.5 ? 1 : 2;
   return G.inside(x, z, lakeOut) ? 1 : 2;
 }
 

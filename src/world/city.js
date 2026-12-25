@@ -1,5 +1,5 @@
 import * as T from 'three';
-import * as M from '../maps/cau-giay.js';
+import { M } from '../maps/index.js';
 import * as G from './geo.js';
 import { state } from '../state.js';
 import { rnd, seed, PI, std, add } from './core.js';
@@ -118,7 +118,13 @@ export function city() {
     return H;
   };
   for (const b of M.buildings) {
-    tower(b.p, b.f, b.t, true, b.t === 'apt' ? [0xfff4de, 0xffffff, 0xf6e2c6, 0xf4ecec][Math.floor(rnd() * 4)] : WH);
+    tower(
+      b.p,
+      b.f,
+      b.t,
+      true,
+      b.t === 'apt' && !M.white ? [0xfff4de, 0xffffff, 0xf6e2c6, 0xf4ecec][Math.floor(rnd() * 4)] : WH,
+    );
     solids.push({ p: b.p, bb: bb(b.p) });
   }
   const pal = [0xfff2cf, 0xffe3a8, 0xf6f3ea, 0xdfeadb, 0xffd9bd, 0xd7e4ee, 0xf3d6cc, 0xffffff, 0xeec98a];
@@ -189,13 +195,14 @@ export function city() {
   ];
   for (let i = 0; i < 9000 && n < 420; i++) {
     const a = rnd() * 6.28,
-      r = 235 + rnd() * 330,
+      r = M.far[0] + rnd() * M.far[1],
       x = Math.cos(a) * r,
       z = Math.sin(a) * r;
     if (
       G.inside(x, z, park) ||
-      G.dist(x, z, park, true) < 48 ||
+      G.dist(x, z, park, true) < M.far[2] ||
       onRoad(x, z, 9) ||
+      (M.viaduct && G.dist(x, z, M.viaduct.pts) < 26) ||
       occ.some((o) => Math.hypot(o[0] - x, o[1] - z) < 15)
     )
       continue;
@@ -209,10 +216,15 @@ export function city() {
   n = 0;
   for (let i = 0; i < 4000 && n < 74; i++) {
     const a = rnd() * 6.28,
-      r = 330 + rnd() * 620,
+      r = M.far[0] + 95 + rnd() * 620,
       x = Math.cos(a) * r,
       z = Math.sin(a) * r;
-    if (onRoad(x, z, 16) || occ.some((o) => Math.hypot(o[0] - x, o[1] - z) < 24)) continue;
+    if (
+      onRoad(x, z, 16) ||
+      (M.viaduct && G.dist(x, z, M.viaduct.pts) < 40) ||
+      occ.some((o) => Math.hypot(o[0] - x, o[1] - z) < 24)
+    )
+      continue;
     occ.push([x, z]);
     const w = 11 + rnd() * 9,
       d = 10 + rnd() * 7,
@@ -234,6 +246,7 @@ export function city() {
       state.quality > 1,
     );
   // lô đất trống: hàng rào tôn
+  if (!M.lots.length) return;
   const f = [];
   for (const l of M.lots)
     for (let i = 0; i < 4; i++) {

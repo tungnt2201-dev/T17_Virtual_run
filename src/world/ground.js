@@ -1,5 +1,5 @@
 import * as T from 'three';
-import * as M from '../maps/cau-giay.js';
+import { M } from '../maps/index.js';
 import * as X from './tex.js';
 import * as G from './geo.js';
 import * as K from './things.js';
@@ -26,6 +26,7 @@ import {
 } from './solids.js';
 import { mat, MC, MS } from './materials.js';
 import { kidC } from './ambience.js';
+import { bankGround } from './bank.js';
 
 const holeGeo = (outer, holes, y, sc) => {
   const s = new T.Shape(outer.map((p) => new T.Vector2(p[0], -p[1])));
@@ -61,83 +62,8 @@ function runs(pts, ok) {
   return o;
 }
 
-export function ground() {
-  const big = [
-    [-1500, -1500],
-    [1500, -1500],
-    [1500, 1500],
-    [-1500, 1500],
-  ];
-  add(holeGeo(big, [park], -0.03, 6), mat.city, false);
-  add(holeGeo(park, [lake], 0, 3.2), mat.ground, false);
-  const tk = [],
-    as = [],
-    pv = [],
-    lt = [],
-    pk = [],
-    cu = [];
-  paths.forEach((p, i) => {
-    const a = p.kind === 'asphalt';
-    (p.ring ? tk : a ? as : pv).push(
-      G.paint(G.ribbon(p.pts, p.w, p.ring ? 0.066 : p.link ? 0.105 : a ? 0.045 : 0.03, p.closed, a ? 3 : 2.4)),
-    );
-    for (const s of [-1, 1]) {
-      const c = G.curb(
-        p.pts,
-        p.closed,
-        s * (p.w / 2 + 0.08),
-        0.16,
-        0.13,
-        (x, z) =>
-          hard(x, z, 0.45, p) ||
-          !G.inside(x, z, park) ||
-          G.inside(x, z, lakeOut) ||
-          (p.link && nearL(x, z, paths[0], 3)),
-      );
-      c && cu.push(G.paint(c));
-    }
-  });
-  as.push(G.area(forecourt, 0.05, 3));
-  {
-    const c = G.curb(
-      forecourt,
-      true,
-      0,
-      0.18,
-      0.13,
-      (x, z) => hard(x, z, 0.6, 'f') || !G.inside(x, z, park) || onRoad(x, z, 4),
-    );
-    c && cu.push(G.paint(c));
-  }
-  as.push(G.paint(G.ribbon(axis, AXW, 0.052, false, 3)));
-  for (const s of [-1, 1]) {
-    lt.push(G.paint(G.ribbon(axis.slice(6), 3, 0.1, false, 1.8, s * (AXW / 2 + 1.5))));
-    for (const k of [0, 3]) {
-      const c = G.curb(
-        axis.slice(6),
-        false,
-        s * (AXW / 2 + k),
-        0.16,
-        0.14,
-        (x, z) => inC(x, z, plaza, 0.2) || nearL(x, z, paths[0], 2.7),
-      );
-      c && cu.push(G.paint(c));
-    }
-  }
-  as.push(disc(east, 0.048, 3));
-  {
-    const c = G.curb(circ(east.c, east.r + 0.08), true, 0, 0.16, 0.13, (x, z) =>
-      paths.some((p) => nearL(x, z, p, p.w / 2 + 0.45)),
-    );
-    c && cu.push(G.paint(c));
-  }
-  for (const d of discs) {
-    (d.k === 'pink' ? pk : lt).push(disc(d, 0.056, d.k === 'pink' ? 2 : 1.8));
-    const c = G.curb(circ(d.c, d.r + 0.08), true, 0, 0.16, 0.13, (x, z) =>
-      paths.some((p) => nearL(x, z, p, p.w / 2 + 0.45)),
-    );
-    c && cu.push(G.paint(c));
-  }
+// Cầu Giấy: lối dạo đá sát mặt nước, lan can thép
+function lakeSide(lt, cu) {
   // lối dạo đá quanh hồ
   const N = G.norms(lake, true)[0],
     sg = G.inside(lake[0][0] + N[0], lake[0][1] + N[1], lake) ? -1 : 1;
@@ -203,6 +129,89 @@ export function ground() {
   }
   pi.castShadow = true;
   scene.add(pi);
+}
+
+export function ground() {
+  const big = [
+    [-1500, -1500],
+    [1500, -1500],
+    [1500, 1500],
+    [-1500, 1500],
+  ];
+  add(holeGeo(big, [park], -0.03, 6), mat.city, false);
+  add(holeGeo(park, [lake], 0, 3.2), mat.ground, false);
+  const tk = [],
+    as = [],
+    pv = [],
+    lt = [],
+    pk = [],
+    cu = [];
+  paths.forEach((p, i) => {
+    const a = p.kind === 'asphalt';
+    (p.ring ? tk : a ? as : pv).push(
+      G.paint(
+        G.ribbon(p.pts, p.w, p.ring ? 0.066 : p.link ? 0.105 : a ? 0.045 : 0.03, p.closed, a ? 3 : M.bank ? 1.35 : 2.4),
+      ),
+    );
+    for (const s of [-1, 1]) {
+      const c = G.curb(
+        p.pts,
+        p.closed,
+        s * (p.w / 2 + 0.08),
+        0.16,
+        0.13,
+        (x, z) =>
+          hard(x, z, 0.45, p) ||
+          !G.inside(x, z, park) ||
+          G.inside(x, z, lakeOut) ||
+          (p.link && nearL(x, z, paths[0], 3)),
+      );
+      c && cu.push(G.paint(c));
+    }
+  });
+  as.push(G.area(forecourt, 0.05, 3));
+  {
+    const c = G.curb(
+      forecourt,
+      true,
+      0,
+      0.18,
+      0.13,
+      (x, z) => hard(x, z, 0.6, 'f') || !G.inside(x, z, park) || onRoad(x, z, 4),
+    );
+    c && cu.push(G.paint(c));
+  }
+  as.push(G.paint(G.ribbon(axis, AXW, 0.052, false, 3)));
+  for (const s of [-1, 1]) {
+    lt.push(G.paint(G.ribbon(axis.slice(6), 3, 0.1, false, 1.8, s * (AXW / 2 + 1.5))));
+    for (const k of [0, 3]) {
+      const c = G.curb(
+        axis.slice(6),
+        false,
+        s * (AXW / 2 + k),
+        0.16,
+        0.14,
+        (x, z) => inC(x, z, plaza, 0.2) || nearL(x, z, paths[0], 2.7),
+      );
+      c && cu.push(G.paint(c));
+    }
+  }
+  as.push(disc(east, 0.048, 3));
+  {
+    const c = G.curb(circ(east.c, east.r + 0.08), true, 0, 0.16, 0.13, (x, z) =>
+      paths.some((p) => nearL(x, z, p, p.w / 2 + 0.45)),
+    );
+    c && cu.push(G.paint(c));
+  }
+  for (const d of discs) {
+    (d.k === 'pink' ? pk : lt).push(disc(d, 0.056, d.k === 'pink' ? 2 : 1.8));
+    const c = G.curb(circ(d.c, d.r + 0.08), true, 0, 0.16, 0.13, (x, z) =>
+      paths.some((p) => nearL(x, z, p, p.w / 2 + 0.45)),
+    );
+    c && cu.push(G.paint(c));
+  }
+  if (M.bank) bankGround();
+  else lakeSide(lt, cu);
   // đường phố
   const ln = [];
   roads.forEach((r, ri) => {
@@ -233,8 +242,7 @@ export function ground() {
   });
   // vạch qua đường trước cổng
   {
-    const p = M.m(738, 291),
-      a = 0.212;
+    const { p, a } = M.cross;
     for (let i = 0; i < 11; i++) {
       const g = new T.PlaneGeometry(0.5, 3.6);
       g.rotateX(-PI / 2);
@@ -247,7 +255,7 @@ export function ground() {
   /*as*/ add(G.merge(as), mat.asphalt, false);
   add(G.merge(pv), mat.paver, false);
   add(G.merge(lt), mat.light, false);
-  add(G.merge(pk), mat.pink, false);
+  if (pk.length) add(G.merge(pk), mat.pink, false);
   {
     const m = mat.asphalt.clone();
     m.onBeforeCompile = mat.asphalt.onBeforeCompile;
@@ -296,20 +304,22 @@ export function ground() {
   add(G.at(K.swing(), cc[0] - 14, 0, cc[1] + 16, 0.9), mat.props);
   add(G.at(K.swing(), cc[0] + 24, 0, cc[1] + 4, 0.2), mat.props);
   solids.push({ c: [cc[0] + 4, cc[1] - 6], r: 2.6 });
-  // vòng cát vàng
-  const D = discs[1];
-  add(
-    G.merge(
-      [0, 1].map((i) =>
-        G.paint(
-          G.at(new T.TorusGeometry(6.5 - i * 2.6, 0.55, 10, 60), D.c[0], 0.12, D.c[1], 0, PI / 2),
-          i ? 0xe88a12 : 0xf2b51d,
+  if (M.id === 'caugiay') {
+    // vòng cát vàng
+    const D = discs[1];
+    add(
+      G.merge(
+        [0, 1].map((i) =>
+          G.paint(
+            G.at(new T.TorusGeometry(6.5 - i * 2.6, 0.55, 10, 60), D.c[0], 0.12, D.c[1], 0, PI / 2),
+            i ? 0xe88a12 : 0xf2b51d,
+          ),
         ),
       ),
-    ),
-    mat.props,
-  );
-  add(disc({ c: D.c, r: 3.6 }, 0.075, 2), mat.sand, false);
+      mat.props,
+    );
+    add(disc({ c: D.c, r: 3.6 }, 0.075, 2), mat.sand, false);
+  }
   // mặt nạ cỏ
   const Z = 1840,
     [c, g] = X.cv(Z, Z),
@@ -347,6 +357,10 @@ export function ground() {
   for (const d of [plaza, east, ...discs]) {
     g.beginPath();
     g.arc(...px(d.c), (d.r + 0.4) * f, 0, 7);
+    g.fill();
+  }
+  for (const a of M.avoid || []) {
+    pl(a, 1);
     g.fill();
   }
   roads.forEach((r) => {

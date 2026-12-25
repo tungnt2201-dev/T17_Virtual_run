@@ -402,7 +402,7 @@ const chipT = {
 };
 let wdR = 0;
 export function wdSet(k, v) {
-  if (k === '_pre') state.look = v === '?' ? rand() : { ...PRE[v] };
+  if (k === '_pre') state.look = { ...(v === '?' ? rand() : PRE[v]), gr: state.look.gr, grow: state.look.grow };
   else state.look = { ...state.look, [k]: v };
   if (k === 'g' && v === 'f' && /^short/.test(state.look.hair)) state.look.hair = 'pony';
   if (k === 'g' && v === 'm' && /pony|bun|long|braid|bangs/.test(state.look.hair)) state.look.hair = 'short2';

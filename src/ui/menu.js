@@ -1,4 +1,4 @@
-import * as M from '../maps/cau-giay.js';
+import { M } from '../maps/index.js';
 import * as G from '../world/geo.js';
 import { state } from '../state.js';
 import { save } from '../storage/index.js';
@@ -46,13 +46,15 @@ export function showUse() {
         ? 'Đứng dậy'
         : ''
       : spot
-        ? spot.k === 'shop'
-          ? spot.q.label
-          : spot.k === 'sit'
-            ? 'Ngồi nghỉ'
-            : spot.k === 'climb'
-              ? 'Trèo qua'
-              : 'Uống nước'
+        ? spot.k === 'bus'
+          ? 'Đi xe buýt'
+          : spot.k === 'shop'
+            ? spot.q.label
+            : spot.k === 'sit'
+              ? 'Ngồi nghỉ'
+              : spot.k === 'climb'
+                ? 'Trèo qua'
+                : 'Uống nước'
         : '';
   if (el.dataset.t !== k) {
     el.dataset.t = k;

@@ -1,5 +1,6 @@
 import * as T from 'three';
 import * as X from './tex.js';
+import { M } from '../maps/index.js';
 import PHOTO from '../../assets/photo.json';
 import { NU, tick, U, std } from './core.js';
 import { loadImg } from '../character/assets.js';
@@ -25,8 +26,8 @@ export function patch(m, vert, frag, fragHead = '', vertHead = '') {
 export const WP = '#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;';
 const NOI =
   'float hh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float nn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}\n';
-export const MC = [10, 15];
-export const MS = 460;
+export const MC = M.mask.c;
+export const MS = M.mask.s;
 
 // tâm & cạnh của mặt nạ
 const MUV = `((vW.xz-vec2(${MC[0]}.,${MC[1]}.))/${MS}.+.5)`;

@@ -5,6 +5,7 @@ import { makeBike } from './bike.js';
 import { Edge } from '../ui/bike-computer.js';
 import { build, fix, DEF } from './wear.js';
 import { state } from '../state.js';
+import { gaitK } from './grow.js';
 import { save } from '../storage/index.js';
 import { U, scene, cam, std } from '../world/core.js';
 import { CHR, CT } from './assets.js';
@@ -156,10 +157,10 @@ let dirty = false;
 export const sty = (o) => ({
   run: o.run,
   walk: o.walk,
-  step: (o.step * o.h) / 170,
-  arm: o.arm,
-  knee: o.knee,
-  lean: o.lean,
+  step: ((o.step * o.h) / 170) * gaitK(o, 'step'),
+  arm: o.arm * gaitK(o, 'arm'),
+  knee: o.knee * gaitK(o, 'knee'),
+  lean: o.lean + gaitK(o, 'lean'),
 });
 let dp = null;
 export const dressMe = () => {

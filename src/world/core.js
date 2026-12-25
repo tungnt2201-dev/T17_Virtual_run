@@ -3,6 +3,7 @@ import * as X from './tex.js';
 import { THREE_NU } from '../character/athlete.js';
 import { state } from '../state.js';
 import { save } from '../storage/index.js';
+import { M } from '../maps/index.js';
 
 export const $ = (i) => document.getElementById(i);
 export const { rnd, seed } = X;
@@ -33,7 +34,7 @@ T.ShaderChunk.lights_physical_pars_fragment +=
   '\nuniform sampler2D uLamp;uniform float uNt,uHB;uniform vec3 uHP,uHD;\n';
 T.ShaderChunk.lights_fragment_end += `
 if(uNt>.001){vec3 nwP=cameraPosition+(-vViewPosition)*mat3(viewMatrix),nwN=geometryNormal*mat3(viewMatrix);
- vec3 nL=texture2D(uLamp,(nwP.xz-vec2(10.,15.))/460.+.5).rgb*uNt*(.38+.62*clamp(nwN.y,0.,1.))*smoothstep(9.,3.2,nwP.y)*6.5;
+ vec3 nL=texture2D(uLamp,(nwP.xz-vec2(${M.mask.c.map((v) => v.toFixed(1))}))/${M.mask.s}.+.5).rgb*uNt*(.38+.62*clamp(nwN.y,0.,1.))*smoothstep(9.,3.2,nwP.y)*6.5;
  vec3 hv=nwP-uHP;float hd=length(hv);hv/=max(hd,.01);nL+=vec3(1.,.96,.88)*uHB*(smoothstep(.80,.985,dot(hv,uHD))+.10*smoothstep(.2,.9,dot(hv,uHD)))*max(.18,dot(nwN,-hv)*1.6)/(1.+hd*hd*.03);
  reflectedLight.directDiffuse+=material.diffuseContribution*RECIPROCAL_PI*nL;}
 `;

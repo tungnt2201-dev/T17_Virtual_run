@@ -494,6 +494,91 @@ export function lamp() {
     ]),
   ]);
 }
+// đèn hai chụp màu của công viên Thanh Xuân; bóng đèn ở cùng chỗ với lamp()
+export function lampStar() {
+  const s = 0xc3cacd,
+    a = [
+      paint(
+        loft(
+          [
+            [0, 0.16, 0.16],
+            [0.1, 0.16, 0.16],
+            [0.14, 0.08, 0.08],
+            [0.5, 0.06, 0.06],
+          ],
+          12,
+        ),
+        s,
+      ),
+    ];
+  [
+    [-1, 0xc92a22],
+    [1, 0x1d4fb0],
+  ].forEach(([k, c]) => {
+    a.push(
+      paint(
+        curve(
+          [
+            [0.05 * k, 0, 0],
+            [0.09 * k, 1.8, 0],
+            [0.24 * k, 3.4, 0],
+            [0.62 * k, 4.95, 0],
+          ],
+          0.034,
+          18,
+        ),
+        s,
+      ),
+    );
+    a.push(paint(at(new T.CylinderGeometry(0.05, 0.34, 0.42, 4), 0.62 * k, 4.72, 0, 0.785, 0, 0.12 * k), c));
+    a.push(paint(at(new T.CylinderGeometry(0.34, 0.2, 0.1, 4), 0.62 * k, 4.46, 0, 0.785, 0, 0.12 * k), c));
+    a.push(paint(new T.SphereGeometry(0.11, 12, 8).translate(0.62 * k, 4.42, 0), 0xfff6dd));
+  });
+  return merge(a);
+}
+// giá gỗ chống cây mới trồng
+export function prop() {
+  const a = [];
+  for (let i = 0; i < 4; i++) {
+    const t = (i / 4) * 6.283 + 0.4,
+      c = Math.cos(t),
+      s = Math.sin(t);
+    a.push(paint(tube([c * 0.62, 0, s * 0.62], [c * 0.16, 1.35, s * 0.16], 0.036, 0.03, 6), 0x7b6248));
+  }
+  for (const y of [0.72, 1.22])
+    for (const r of [0.3, 1.87]) a.push(box(y < 1 ? 0.86 : 0.5, 0.055, 0.055, 0, y, 0, 0x6d563f, r));
+  return merge(a);
+}
+// chậu hoa trắng chân cao
+export function urn() {
+  return merge([
+    paint(
+      loft(
+        [
+          [0, 0.26, 0.26],
+          [0.08, 0.24, 0.24],
+          [0.14, 0.13, 0.13],
+          [0.5, 0.11, 0.11],
+          [0.62, 0.3, 0.3],
+          [0.86, 0.5, 0.5],
+          [0.95, 0.54, 0.54],
+          [0.95, 0.46, 0.46],
+          [0.86, 0.4, 0.4],
+        ],
+        20,
+      ),
+      0xf0efea,
+    ),
+    ...Array.from({ length: 26 }, (_, i) => {
+      const t = i * 2.4,
+        r = 0.42 * Math.sqrt(i / 26);
+      return paint(
+        new T.IcosahedronGeometry(0.075, 0).translate(Math.cos(t) * r, 0.98 + 0.1 * (1 - r), Math.sin(t) * r),
+        [0xd3222f, 0x3d7a2a, 0xe8488a, 0x4b8a30][i % 4],
+      );
+    }),
+  ]);
+}
 export function streetlamp() {
   return merge([
     paint(

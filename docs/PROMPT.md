@@ -56,6 +56,7 @@ Màn hình chủ khi mở app: chọn nơi chạy (`data/maps.json`), vào Nhà,
 
 ### Giai đoạn 4: Trưởng thành, giải đầu tiên, bản đồ đợt 1
 Dáng chạy và ngoại hình đổi theo hạng. Giải giao hữu (8–15 người, 2/3/5 km) và giải phường (30–50 người, 5/10 km): đăng ký, BIB, đếm ngược, pacer, trạm nước, thứ hạng, split từng km. Bản đồ: hồ Thanh Xuân, công viên Thống Nhất, hồ Hoàn Kiếm; đường nét lấy từ OpenStreetMap, mỗi bản đồ là một gói dữ liệu; chuyển bản đồ bằng bến xe buýt.
+Làm từng bản đồ một, dừng cho tôi kiểm tra rồi mới sang bản đồ kế tiếp. Thứ tự: Thanh Xuân (đã dựng, chờ duyệt), Thống Nhất, Hoàn Kiếm.
 **Xong khi:** đi được giữa 4 bản đồ, đua hết một giải, không kẹt đường.
 
 ### Giai đoạn 5: Chiều sâu
@@ -69,3 +70,6 @@ Bạn chạy/đạp ảo có cấp, tính cách, lịch tập; làm quen, hẹn 
 - Có nguồn giả lập để test khi không có cảm biến.
 - Buổi thật đổi thành xu/XP, ghi riêng; dữ liệu sức khỏe và vị trí chỉ nằm trên máy.
 **Xong khi:** tôi chạy với cảm biến thật và nhập một file Garmin thật, số liệu khớp đồng hồ trong sai số đã báo.
+
+## Việc ghi lại để làm sau
+- App mới ở repo https://github.com/tungnt2201-dev/t17-beyond-the-wall, phong cách đồ họa như app này. Làm sau khi xong bước bản đồ Thanh Xuân.

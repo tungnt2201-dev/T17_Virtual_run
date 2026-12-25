@@ -1,5 +1,6 @@
 // Ki-ốt trong công viên: dựng hình, chỗ đứng mua hàng, và chuyến giao đồ giữa hai ki-ốt.
 import * as T from 'three';
+import { M } from '../maps/index.js';
 import * as X from '../world/tex.js';
 import * as G from '../world/geo.js';
 import { state } from '../state.js';
@@ -140,7 +141,7 @@ export function makeKiosks() {
     }
     return [D.c[0] + D.r, D.c[1], D.c];
   };
-  const P = [[31, -98.5, [22, -92]], disc(plaza, -2.4), disc(east, 0.9)];
+  const P = [M.kiosk, disc(plaza, -2.4), disc(east, 0.9)];
   KIOSKS.forEach((k, i) => {
     const [x, z, to] = P[i],
       r = Math.atan2(to[0] - x, to[1] - z),

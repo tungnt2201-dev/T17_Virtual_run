@@ -19,7 +19,8 @@ Mỗi lần đẩy mã, GitHub Actions kiểm tra, build APK, mở thử trên m
 
 ## Thư mục
 - `src/main.js`: khởi động và vòng lặp; `src/state.js`: biến nhiều module cùng ghi
-- `src/world`, `src/maps`: cảnh vật, bản đồ
+- `src/world`: cảnh vật; `bank.js` bờ hồ hai tầng, `landmarks.js` công trình riêng từng nơi và bến xe buýt
+- `src/maps`: mỗi bản đồ một module cùng tên biến, `index.js` chọn bản đồ lúc mở app; dữ liệu ở `data/maps/`
 - `src/character`, `src/npc`: nhân vật, trang phục, người trong công viên
 - `src/game`: di chuyển, va chạm, nghỉ, góc nhìn; `rules.js` là luật chơi thuần, `career.js` nối luật với phần 3D
 - `src/coach`: huấn luyện viên; `chat.js` hiểu tin nhắn theo từ khóa, chạy trên máy

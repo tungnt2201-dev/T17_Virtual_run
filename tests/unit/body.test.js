@@ -17,3 +17,10 @@ test('chỉnh tay được giữ, ngoài khoảng thì kéo về giới hạn', 
 test('mọi kiểu người có đủ số đo trong khoảng cho phép', () => {
   for (const g of ['m', 'f']) for (const t in BD[g].types) { const n = normal(g, t, BD[g].ref); assert.equal(BD[g].types[t].cm.length, KEYS.length); for (const k of KEYS) assert.ok(n[k] >= BD.keys[k].min && n[k] <= BD.keys[k].max, g + t + k); }
 });
+import { grown, gaitK } from '../../src/character/grow.js';
+test('mới tập: eo to hơn, bước ngắn hơn; lên vận động viên thì đúng số đo chuẩn', () => {
+  const o = { g: 'm', body: 'fit', h: 170 }, n = sizes({ ...o, gr: 0 }), v = sizes({ ...o, gr: 1 });
+  assert.equal(n.eo - v.eo, 9); assert.deepEqual(v, normal('m', 'fit', 170)); assert.ok(gaitK({ gr: 0 }, 'step') < 0.95 && gaitK({ gr: 1 }, 'step') === 1);
+  assert.equal(sizes({ ...o, gr: 0, m_eo: 72 }).eo, 72); assert.deepEqual(sizes({ ...o, gr: 0, grow: 0 }), v);
+  assert.equal(grown({ level: 1, best: { longest: 0 } }), 0); assert.equal(grown({ level: 30, best: { longest: 30 } }), 1); assert.ok(grown({ level: 10, best: { longest: 5 } }) > 0.3); assert.equal(grown(null), 1);
+});

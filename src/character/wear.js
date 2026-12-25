@@ -29,6 +29,7 @@ export const DEF = {
   age: '1',
   skin: 's2',
   body: 'fit',
+  grow: 1,
   h: 170,
   face: 'oval',
   hair: 'short2',
@@ -123,7 +124,13 @@ export const TABS = [
       ['skin', 'Nước da', 'sw', Object.entries(SKIN).map(([k, v]) => [k, v[2]])],
     ],
   ],
-  ['Số đo', KEYS.map((k) => ['m_' + k, BD.keys[k].name, 'cm', BD.keys[k].min, BD.keys[k].max, 0.5, ' cm'])],
+  [
+    'Số đo',
+    [
+      ...KEYS.map((k) => ['m_' + k, BD.keys[k].name, 'cm', BD.keys[k].min, BD.keys[k].max, 0.5, ' cm']),
+      ['grow', 'Cơ thể đổi theo tiến bộ (Nhập vai)', 'tog'],
+    ],
+  ],
   [
     'Mặt và tóc',
     [

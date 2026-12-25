@@ -424,6 +424,48 @@ export function palm(sd, h) {
   g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
   return { wood: merge(wood), wlo: null, hi: g, lo: g };
 }
+// bách tán: tháp lá hẹp
+export function conifer(sd) {
+  seed(sd);
+  const p = [],
+    n = [],
+    u = [],
+    col = [];
+  const build = (N) => {
+    p.length = n.length = u.length = col.length = 0;
+    for (let i = 0; i < N; i++) {
+      const t = i / N,
+        y = 0.35 + t * 3.35,
+        R = 0.78 * Math.pow(1 - t, 0.8) + 0.04,
+        a = i * 2.39996,
+        r = R * (0.72 + rnd() * 0.3),
+        s = 0.3 + 0.34 * (1 - t),
+        c0 = new T.Vector3(Math.cos(a) * r, y, Math.sin(a) * r),
+        e = new T.Euler(-0.5 + rnd() * 0.5, -a + Math.PI / 2 + (rnd() - 0.5) * 0.7, (rnd() - 0.5) * 0.6),
+        v = [
+          [-1, -1],
+          [1, -1],
+          [1, 1.3],
+          [-1, 1.3],
+        ].map(([x, z]) => new T.Vector3((x * s) / 1.6, (z * s) / 1.3, 0).applyEuler(e).add(c0)),
+        c = 0.55 + 0.45 * Math.min(1, r / 0.7) * (0.7 + 0.3 * t);
+      for (const k of [0, 1, 2, 0, 2, 3]) {
+        p.push(...v[k].toArray());
+        n.push(Math.cos(a), 0.35, Math.sin(a));
+        u.push([0, 1, 1, 0][k], [0, 0, 1, 1][k]);
+        col.push(c, c, c);
+      }
+    }
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
+    g.setAttribute('normal', new T.Float32BufferAttribute(n, 3));
+    g.setAttribute('uv', new T.Float32BufferAttribute(u, 2));
+    g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+    return g;
+  };
+  const trunk = () => merge([paint(tube([0, -0.1, 0], [0, 3.3, 0], 0.07, 0.02, 7))]);
+  return { wood: trunk(), wlo: trunk(), hi: build(230), lo: build(90) };
+}
 export function shrub(sd) {
   seed(sd);
   const p = [],

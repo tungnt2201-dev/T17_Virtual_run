@@ -1,5 +1,5 @@
 import * as T from 'three';
-import * as M from '../maps/cau-giay.js';
+import { M } from '../maps/index.js';
 import * as X from './tex.js';
 import * as G from './geo.js';
 import { state } from '../state.js';
@@ -8,6 +8,7 @@ import {
   paths,
   roads,
   park,
+  lake,
   plaza,
   fountain,
   forecourt,
@@ -20,6 +21,7 @@ import {
   onRoad,
   hard,
   lakeOut,
+  onDeck,
   solids,
   tcol,
 } from './solids.js';
@@ -73,6 +75,7 @@ export function makeFence() {
   );
 }
 
+export const props = []; // gốc cây cần giá đỡ
 export const trees = [];
 export const LOD = [];
 export const small = [];
@@ -117,6 +120,27 @@ export function vegetation(mk) {
       p = [plaza.c[0] + Math.cos(a) * (plaza.r + 4.2), plaza.c[1] + Math.sin(a) * (plaza.r + 4.2)];
     if (!G.inside(p[0], p[1], lakeOut) && !hard(p[0], p[1], 1)) put(p[0], p[1], 4, 0.9);
   }
+  if (M.bank) {
+    // hàng cây có giá đỡ dọc đường trên, bách tán quanh các quảng trường
+    const L = paths[0].pts,
+      N = G.norms(L, true),
+      s = G.inside(L[0][0] + N[0][0] * 4, L[0][1] + N[0][1] * 4, lake) ? -1 : 1;
+    for (let i = 3; i < L.length; i += 8) {
+      const x = L[i][0] + N[i][0] * s * 5.3,
+        z = L[i][1] + N[i][1] * s * 5.3;
+      if (!hard(x, z, 0.8) && G.inside(x, z, park) && clear(x, z, 4)) {
+        put(x, z, i % 5 ? 3 : 0, 0.92);
+        props.push([x, z, rnd() * 6]);
+      }
+    }
+    for (const [o, d, n] of [[plaza, 1.7, 26], [M.east, 1.9, 18], ...M.discs.map((q) => [q, 1.6, 13])])
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * 6.283,
+          x = o.c[0] + Math.cos(a) * (o.r + d),
+          z = o.c[1] + Math.sin(a) * (o.r + d);
+        if (!hard(x, z, 0.9) && !G.inside(x, z, lakeOut) && G.inside(x, z, park) && clear(x, z, 2.2)) put(x, z, 7, 0.9);
+      }
+  }
   const b = bb(park);
   for (let i = 0; i < 14000 && trees.length < 560; i++) {
     const x = b[0] + rnd() * (b[2] - b[0]),
@@ -135,7 +159,7 @@ export function vegetation(mk) {
       for (let i = 3; i < r.pts.length; i += 5) {
         const x = r.pts[i][0] + N[i][0] * s * (r.w / 2 + 1),
           z = r.pts[i][1] + N[i][1] * s * (r.w / 2 + 1);
-        if (!onRoad(x, z, 0.6) && !hard(x, z, 2) && clear(x, z, 6) && Math.hypot(x, z) < 330)
+        if (!onRoad(x, z, 0.6) && !hard(x, z, 2) && clear(x, z, 6) && Math.hypot(x, z) < M.R - 90)
           put(x, z, rnd() > 0.4 ? 0 : 3, 0.85);
       }
   });
@@ -159,6 +183,7 @@ export function vegetation(mk) {
       foliage(X.frondTex(), { w: 1.3, y0: 3, at: 0.35 }),
       foliage(willowTex(), { w: 2.6, y0: 1.2, at: 0.3, c: 0xb9c2a4 }),
       foliage(flameTex()),
+      foliage(lf[3], { w: 0.5, y0: 0.6, c: 0x86a884 }),
     ];
   const V = [
     G.tree(11, { h: 3.1, r: 0.21, lv: 3, b0: 5, k0: 0.86, spread: 0.72, jit: 1.5, n: 560, s: 1.22 }),
@@ -168,10 +193,12 @@ export function vegetation(mk) {
     G.palm(9, 4.6),
     G.willow(71),
     G.tree(88, { h: 2.9, r: 0.2, lv: 3, b0: 5, k0: 1.05, spread: 0.98, jit: 1.5, n: 520, s: 1.2 }),
+    G.conifer(17),
   ];
   V.forEach((v, i) => {
     const T0 = trees.filter((t) => t.v === i),
       n = T0.length;
+    if (!n) return;
     const mkI = (g, m, cs = true) => {
       const x = new T.InstancedMesh(g, m, n);
       x.castShadow = cs;
@@ -247,7 +274,7 @@ export function vegetation(mk) {
       z = b[1] + rnd() * (b[3] - b[1]);
     if (ok(x, z) && !G.inside(x, z, M.lawn) && X.vn(x * 0.05, z * 0.05, 64) > 0.52) push(sh, x, z, 0.8 + rnd() * 0.9);
   }
-  for (let i = 0; i < 150; i++) {
+  for (let i = 0; i < (M.bank ? 0 : 150); i++) {
     const a = rnd() * 6.28,
       r = Math.sqrt(rnd()) * 2.1;
     push(red, fountain.c[0] + Math.cos(a) * r, fountain.c[1] + Math.sin(a) * r, 0.5);
@@ -280,7 +307,22 @@ export function vegetation(mk) {
     };
   for (const [x, z, k] of sh) obst(x, z, 0.3 * k, 0.82 * k, 1);
   inst(sh, foliage(X.leafTex(92, 260, 34, 13, 8), { y0: 0 }), () => -0.03);
-  inst(red, foliage(flower(), { y0: 0 }), (i) => (i < 150 ? 0.92 : 0.05));
+  inst(red, foliage(flower(), { y0: 0 }), (i) => (i < 150 && !M.bank ? 0.92 : 0.05));
+  if (M.bank) {
+    // hoa ngũ sắc cam dọc hàng cọc xích
+    const org = [],
+      N = G.norms(lake, true),
+      s = G.inside(lake[0][0] + N[0][0], lake[0][1] + N[0][1], lake) ? -1 : 1;
+    for (let i = 0; i < lake.length; i++)
+      for (const k of [0, 0.5]) {
+        const j = (i + 1) % lake.length,
+          x = lake[i][0] + (lake[j][0] - lake[i][0]) * k + N[i][0] * s * 0.62,
+          z = lake[i][1] + (lake[j][1] - lake[i][1]) * k + N[i][1] * s * 0.62;
+        if (!onDeck(x, z, 0.5) && !M.bank.stairs.some((q) => Math.hypot(q[0] - x, q[1] - z) < 1.9))
+          push(org, x, z, 0.5);
+      }
+    inst(org, foliage(flower(26), { y0: 0 }), () => 0.02);
+  }
 }
 
 function willowTex() {
@@ -337,7 +379,7 @@ function flameTex() {
   return X.ctex(c);
 }
 
-function flower() {
+function flower(hue = 352) {
   seed(4);
   const [c, g] = X.cv(256, 256);
   for (let i = 0; i < 150; i++) {
@@ -346,7 +388,7 @@ function flower() {
     g.fillStyle =
       i < 80
         ? `hsl(${95 + rnd() * 20},45%,${17 + rnd() * 14}%)`
-        : `hsl(${352 + rnd() * 10},${75 + rnd() * 20}%,${34 + rnd() * 18}%)`;
+        : `hsl(${hue + rnd() * (hue < 90 ? 20 : 10)},${75 + rnd() * 20}%,${(hue < 90 ? 46 : 34) + rnd() * 18}%)`;
     g.beginPath();
     g.ellipse(128 + Math.cos(a) * r, 128 + Math.sin(a) * r, 4 + rnd() * 8, 3 + rnd() * 4, rnd() * 3, 0, 7);
     g.fill();

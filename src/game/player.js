@@ -1,5 +1,5 @@
 import * as T from 'three';
-import * as M from '../maps/cau-giay.js';
+import { M } from '../maps/index.js';
 import * as G from '../world/geo.js';
 import { Athlete } from '../character/athlete.js';
 import { state } from '../state.js';
@@ -9,7 +9,7 @@ import { kioskStep } from '../shop/kiosks.js';
 import { career, live, topSpeed, frame, EASY, TIME } from './career.js';
 import { SENS, holdSteer, smoothSteer, yawRate } from '../input/steer.js';
 import { $, PI, NU, U, TOD } from '../world/core.js';
-import { paths, lake, axN, axis, solids } from '../world/solids.js';
+import { paths, lake, axN, axis, solids, bank, onDeck, groundY } from '../world/solids.js';
 import { actors } from '../npc/crowd.js';
 import { tone } from '../world/ambience.js';
 import { ease } from './util.js';
@@ -54,14 +54,14 @@ export function reset() {
 }
 
 export const blocked = (x, z) =>
-  G.inside(x, z, lakeIn) ||
+  (G.inside(x, z, lakeIn) && !onDeck(x, z, -0.15)) ||
   solids.some((s) =>
     s.c
       ? Math.hypot(x - s.c[0], z - s.c[1]) < s.r + 0.3
       : x > s.bb[0] && z > s.bb[1] && x < s.bb[2] && z < s.bb[3] && G.inside(x, z, s.p),
   ) ||
-  Math.hypot(x, z) > 420;
-const lakeIn = M.offset(lake, 0.75);
+  Math.hypot(x, z) > M.R;
+const lakeIn = M.offset(bank ? bank.water : lake, bank ? 0.5 : 0.75);
 let avo = 0;
 state.pace = 0;
 const MAXV = () => (state.mode === 'bike' ? 32 / 3.6 : state.pace ? 6.4 / 3.6 : 14 / 3.6);
@@ -212,6 +212,7 @@ export function step(dt) {
     m = 0;
   }
   collide(dt);
+  pos.y += (groundY(pos.x, pos.z) + 0.005 - pos.y) * Math.min(1, dt * 12);
   dist += m;
   const k = L && !ext ? TIME : 1;
   kioskStep(dt, pos);

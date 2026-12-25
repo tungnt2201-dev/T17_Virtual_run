@@ -53,7 +53,7 @@ import { post, size, perf, setPerf, draw } from './world/render.js';
 import { mini, hud } from './ui/hud.js';
 import { ui, setWatch } from './ui/menu.js';
 import { career, init } from './game/career.js';
-import { openMain } from './ui/home.js';
+import { openMain, arrive } from './ui/home.js';
 import './ui/phone.js';
 
 (async () => {
@@ -116,6 +116,7 @@ import './ui/phone.js';
     rider(0);
     draw();
     openMain();
+    arrive();
     save.set('loading', false);
     console.info('T17 sẵn sàng sau ' + Math.round(performance.now()) + ' ms');
     $('load').classList.add('off');

@@ -1,6 +1,6 @@
 // Chỉ bật khi mở trang với #test=1: cho bài kiểm tra tự động điều khiển game.
 import * as T from 'three';
-import * as M from '../maps/cau-giay.js';
+import { M } from '../maps/index.js';
 import { state } from '../state.js';
 import { NU, U, rd, scene, cam } from '../world/core.js';
 import { setTod } from '../world/sky.js';
@@ -22,7 +22,9 @@ import { hud } from '../ui/hud.js';
 import { setWatch } from '../ui/menu.js';
 import { motion, SimulatedMotion } from '../input/motion.js';
 import { career } from '../game/career.js';
-import { openHome, openMain } from '../ui/home.js';
+import { BUS } from '../world/landmarks.js';
+import { groundY, onDeck } from '../world/solids.js';
+import { openHome, openMain, arrive } from '../ui/home.js';
 import { openPhone, send, dial } from '../ui/phone.js';
 import { KIOSKS } from '../shop/kiosks.js';
 import * as R from '../game/rules.js';
@@ -77,6 +79,11 @@ export function hook() {
     send,
     dial,
     KIOSKS,
+    rd,
+    BUS,
+    groundY,
+    onDeck,
+    arrive,
     pos,
     rules: R,
     save,

@@ -18,6 +18,8 @@ import { KIOSKS, jobWay } from '../shop/kiosks.js';
 import { SHOPS, SHOPDO, shopView, xu } from './shop.js';
 import { openPhone, phoneOpen } from './phone.js';
 import { thumb } from './hud.js';
+import { grown } from '../character/grow.js';
+import { M, built } from '../maps/index.js';
 import MAPS from '../../data/maps.json' with { type: 'json' };
 
 const { km } = R;
@@ -77,6 +79,7 @@ function profileView(g) {
     Object.entries(R.LV.stats)
       .map(([k, s]) => `<div class="st">${bar(s.name, g.stats[k], 100)}<small>${s.how}</small></div>`)
       .join('') +
+    `<div class="st">${bar('Dáng vóc', grown(g) * 100, 100)}<small>Cơ thể và dáng chạy đổi dần theo cấp và quãng chạy liền dài nhất</small></div>` +
     bar('Phong độ', g.form, 100) +
     `<div class="qs"><span>Tổng chạy</span><em>${km(g.total.runKm + g.today.runKm)} km</em></div><div class="qs"><span>Tổng đạp xe</span><em>${km(g.total.bikeKm + g.today.bikeKm)} km</em></div><div class="qs"><span>Chuỗi ngày giữ nếp</span><em>${g.streak}</em></div>` +
     `<div class="rw"><b>Sao lưu</b><div class="ch gr"><button data-h="copy">Sao chép dữ liệu</button><button data-h="paste">Nhập dữ liệu</button></div>${ask === 'paste' ? '<textarea id="hin" rows="3" placeholder="Dán dữ liệu đã sao chép vào đây"></textarea><div class="ch gr"><button data-h="paste2">Thay dữ liệu hiện tại</button><button data-h="no">Thôi</button></div>' : ''}</div>` +
@@ -174,7 +177,7 @@ export function draw() {
     view === 'main'
       ? `<button class="go2 big" data-h="${g || !career.on ? 'go' : 'make'}">${g || !career.on ? 'Ra đường chạy' : 'Tạo nhân vật'}</button>`
       : view === 'map'
-        ? '<button class="go2" data-h="go">Ra công viên Cầu Giấy</button>'
+        ? '<button class="go2" data-h="go">Ra đường chạy</button>'
         : view === 'shop'
           ? kiosk
             ? '<button class="go2" data-h="leave">Ra tiếp</button>'
@@ -203,7 +206,7 @@ const TILE = {
 const tile = (k, name, h, badge) =>
   `<button data-h="${h}"><svg viewBox="0 0 24 24" aria-hidden="true">${TILE[k]}</svg>${name}${badge ? `<em>${badge}</em>` : ''}</button>`;
 function mainView(g) {
-  const m = MAPS.find((x) => x.id === save.get('map', 'caugiay')) ?? MAPS[0];
+  const m = MAPS.find((x) => x.id === M.id);
   const T = g
     ? [
         tile('home', 'Nhà', 'view:day', g.report ? '!' : ''),
@@ -223,12 +226,41 @@ function mainView(g) {
     `<div class="tl">${T.join('')}</div>`
   );
 }
+// Ảnh nhỏ của bản đồ chưa mở: dùng lại ảnh đã lưu lần trước, chưa có thì vẽ hình tượng trưng
+const DRAW =
+  'data:image/svg+xml,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 72"><rect width="112" height="72" fill="#e6e2d8"/><path d="M56 2 108 34 62 70 6 36z" fill="#9cc487"/><path d="M30 34c2-8 14-6 20-10s12-6 18-1 6 12 13 15-2 13-12 12-9-8-16-7-9 7-16 5-8-8-7-14z" fill="#5d97a8" stroke="#fbf6ea" stroke-width="2"/></svg>',
+  );
+const picture = (id) => (id === M.id ? thumb() : DRAW);
+// Đổi nơi chạy: lưu lại rồi dựng cảnh mới từ đầu
+function goTo(id) {
+  if (id === M.id) return go('main');
+  if (!built.includes(id)) return;
+  if (career.on && career.g) career.g.job = null;
+  store();
+  save.set('map', id);
+  save.set('arrive', true);
+  const el = document.createElement('div');
+  el.id = 'load';
+  el.innerHTML = `<h1>Xe buýt đang chạy</h1><p>Tới ${MAPS.find((m) => m.id === id).name}</p>`;
+  document.body.append(el);
+  setTimeout(() => location.reload(), 350);
+}
+export function arrive() {
+  if (!save.get('arrive', false)) return false;
+  save.set('arrive', false);
+  if (career.on && (!career.g || career.g.report)) return false;
+  by = state.mode === 'bike' ? 'bike' : 'run';
+  out();
+  return true;
+}
 function mapView(g) {
   return [...MAPS]
     .sort((a, b) => a.level - b.level)
     .map((m) =>
       m.ready
-        ? `<button class="mp on" data-h="view:main"><img alt="" src="${thumb()}"><small>${m.kind}</small><b>${m.name}</b><small>${m.text}</small></button>`
+        ? `<button class="mp${m.id === M.id ? ' on' : ''}" data-h="goto:${m.id}"><img alt="" src="${picture(m.id)}"><small>${m.kind}${m.id === M.id ? ' · đang ở đây' : ''}</small><b>${m.name}</b><small>${m.text}</small></button>`
         : `<div class="mp off"><small>${m.kind} · dự kiến mở ở cấp ${m.level}</small><b>${m.name}</b><small>${m.text}</small><em>Đang làm</em></div>`,
     )
     .join('');
@@ -276,9 +308,16 @@ function tryOn(v) {
   wdUI();
 }
 const wearEq = () => {
-  state.look = fix({ ...state.look, ...career.g.eq });
+  state.look = fix({ ...state.look, ...career.g.eq, gr: grown(career.g) });
   return dressMe();
 };
+// Cơ thể, dáng chạy theo tiến bộ; chơi tự do thì ở mức tốt nhất
+function growUp() {
+  const v = career.on ? grown(career.g) : 1;
+  if ((state.look.gr ?? 1) === v) return;
+  state.look = { ...state.look, gr: v };
+  dressMe();
+}
 
 export const openMain = () => openHome('main');
 export function openHome(to = 'day') {
@@ -293,6 +332,7 @@ export function openHome(to = 'day') {
   if (career.out) goIn();
   reset();
   by = null;
+  growUp();
   openWd(true);
   go(to);
 }
@@ -333,6 +373,7 @@ function setFree() {
   career.on = false;
   save.set('career', false);
   store();
+  growUp();
   view = 'main';
   status();
   ui();
@@ -353,6 +394,7 @@ const DO = {
     top();
   },
   view: go,
+  goto: goTo,
   go: out,
   make: () => go('setup'),
   prof: () => (go('day'), view === 'day' && (tab = 1)),
@@ -364,7 +406,7 @@ const DO = {
   try: tryOn,
   ...SHOPDO,
   job: () => SHOPDO.job(kiosk) && leaveKiosk(),
-  wake: () => ((career.g.report = null), store(), (view = 'day'), (by = null), top()),
+  wake: () => ((career.g.report = null), store(), growUp(), (view = 'day'), (by = null), top()),
   sleep: () => {
     const r = sleep();
     if (r.week) ((career.g.lastWeek = r.week), store());
@@ -478,6 +520,7 @@ on('wearDone', () => {
   draw();
 });
 on('shop', openKiosk);
+on('bus', () => openHome('map'));
 on('phone', () => draw());
 act.main = () => openMain();
 act.phone = () => openPhone();
@@ -487,6 +530,7 @@ act.career = () => {
   career.on = !career.on;
   save.set('career', career.on);
   if (career.on && career.g) wearEq();
+  else growUp();
   status();
   $('sheet').classList.remove('open');
   if (wd?.home) go('main');

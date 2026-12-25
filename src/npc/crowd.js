@@ -1,5 +1,5 @@
 import * as T from 'three';
-import * as M from '../maps/cau-giay.js';
+import { M } from '../maps/index.js';
 import * as X from '../world/tex.js';
 import * as G from '../world/geo.js';
 import { People } from './people.js';
@@ -82,7 +82,7 @@ export function crowd() {
     } else if (i % 6 === 4) taiN.push(i);
     else {
       const run = r < 3,
-        p = i % 4 === 3 ? paths[3] : i % 7 === 2 ? M.ring : paths[0];
+        p = M.bank && i % 9 === 1 ? M.bank.low : i % 4 === 3 ? paths[3] : i % 7 === 2 ? M.ring : paths[0];
       actors.push({
         i,
         k: run ? 'run' : 'walk',
@@ -149,7 +149,8 @@ export function crowd() {
       }
     };
     talk(plaza.c[0] - sx * 15 - axN[0] * 3, plaza.c[1] - sz * 15 - axN[1] * 3, 3, 0.62, 0.4);
-    {
+    if (M.chat) talk(...M.chat, 2, 0.5, 1);
+    else {
       const N = G.norms(lake, true),
         i = Math.floor(lake.length * 0.42),
         g = G.inside(lake[i][0] + N[i][0], lake[i][1] + N[i][1], lake) ? -1 : 1;
@@ -157,7 +158,7 @@ export function crowd() {
     }
     // chụp ảnh trước đài phun nước
     {
-      const F = fountain,
+      const F = M.photo ?? fountain,
         p = [F.c[0] + sx * (F.r + 1.7), F.c[1] + sz * (F.r + 1.7)],
         q2 = [p[0] + sx * 3.1, p[1] + sz * 3.1];
       add2('photo', p[0], p[1], Math.atan2(-sx, -sz));
@@ -259,12 +260,7 @@ export function crowd() {
       p = r.pts[k];
     return { x: p[0] + N[k][0] * s * off, z: p[1] + N[k][1] * s * off };
   };
-  [
-    [1, 1],
-    [2, -1],
-    [3, 1],
-    [4, 1],
-  ].forEach(([ri, s]) => {
+  M.traffic.park.forEach(([ri, s]) => {
     const r = roads[ri];
     for (let k = 4; k < r.pts.length - 3; k += 3) {
       if (rnd() > 0.52) continue;
@@ -272,7 +268,7 @@ export function crowd() {
       if (
         roads.some((q, j) => j !== ri && nearL(o.x, o.z, q, q.w / 2 + 5)) ||
         hard(o.x, o.z, 6) ||
-        Math.hypot(o.x, o.z) > 330
+        Math.hypot(o.x, o.z) > M.R - 90
       )
         continue;
       const a = r.pts[k - 1],
@@ -284,6 +280,9 @@ export function crowd() {
   const mvC = state.quality ? 9 : 6;
   for (let i = 0; i < mvC; i++)
     list.push({ mv: 1, r: roads[i % 3 ? 0 : 1 + (i % 2)], s: rnd() * 180, d: i % 2 ? 1 : -1, v: 6 + rnd() * 3 });
+  if (M.viaduct)
+    for (let i = 0; i < 8; i++)
+      list.push({ mv: 1, r: M.viaduct, s: rnd() * 180, d: i % 2 ? 1 : -1, v: 13 + rnd() * 5, y: M.viaduct.y });
   const I = (g, m) => {
       const x = new T.InstancedMesh(g, m, list.length);
       x.castShadow = x.receiveShadow = true;
@@ -322,8 +321,13 @@ export function crowd() {
   }
   for (let i = 0; i < 26; i++) {
     const t = i * 0.72,
-      p = M.m(690, 331);
-    sc.push({ x: p[0] - 14 + t * 0.95, z: p[1] + 6.2 + t * 0.2, h: -0.21 + PI + 0.12 * (rnd() - 0.5) });
+      { p, a } = M.scooters,
+      c = M.id === 'caugiay' ? [-14, 6.2] : [-9.4 * Math.cos(a), -9.4 * Math.sin(a)];
+    sc.push({
+      x: p[0] + c[0] + t * Math.cos(a) * 0.98,
+      z: p[1] + c[1] + t * Math.sin(a) * 0.98,
+      h: -a + PI + 0.12 * (rnd() - 0.5),
+    });
   }
   const SI = (g, m) => {
       const x = new T.InstancedMesh(g, m, sc.length);

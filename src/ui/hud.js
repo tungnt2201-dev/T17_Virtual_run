@@ -1,22 +1,23 @@
-import * as M from '../maps/cau-giay.js';
+import { M } from '../maps/index.js';
 import * as X from '../world/tex.js';
 import { state } from '../state.js';
 import { $ } from '../world/core.js';
 import { paths, roads, lake, park, plaza, forecourt, axis, AXW } from '../world/solids.js';
 import { sig, blinkOn, pos } from '../game/player.js';
 
+const { HC } = M;
 let base;
 export function mini() {
-  const [c, g] = X.cv(1400, 1400),
+  const [c, g] = X.cv(HC * 2, HC * 2),
     f = 2.4,
-    p = (a) => [a[0] * f + 700, a[1] * f + 700],
+    p = (a) => [a[0] * f + HC, a[1] * f + HC],
     pl = (a, cl) => {
       g.beginPath();
       a.forEach((q, i) => (i ? g.lineTo(...p(q)) : g.moveTo(...p(q))));
       cl && g.closePath();
     };
   g.fillStyle = '#e6e2d8';
-  g.fillRect(0, 0, 1400, 1400);
+  g.fillRect(0, 0, HC * 2, HC * 2);
   g.lineJoin = g.lineCap = 'round';
   g.strokeStyle = '#fff';
   roads.forEach((r) => {
@@ -58,7 +59,8 @@ let th = '';
 export function thumb() {
   if (th || !base) return th;
   const [c, g] = X.cv(360, 180);
-  g.drawImage(base, 220, 320, 980, 490, 0, 0, 360, 180);
+  const [x, y, w] = M.thumb;
+  g.drawImage(base, x, y, w, w / 2, 0, 0, 360, 180);
   return (th = c.toDataURL('image/jpeg', 0.85));
 }
 state.hT = 0;

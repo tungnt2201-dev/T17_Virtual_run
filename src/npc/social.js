@@ -1,4 +1,4 @@
-import * as M from '../maps/cau-giay.js';
+import { M } from '../maps/index.js';
 import { stand, wave, gait, sit, scoot } from './people.js';
 import { Athlete } from '../character/athlete.js';
 import { state } from '../state.js';
@@ -47,7 +47,7 @@ export function animate(dt, first) {
         l.z = p.z + (p.dx / L) * o * l.d;
         l.h = Math.atan2(-p.dx * l.d, -p.dz * l.d);
       }
-      o3.position.set(l.x, 0.02, l.z);
+      o3.position.set(l.x, l.y ?? 0.02, l.z);
       o3.rotation.set(0, l.h, 0);
       o3.scale.setScalar(1);
       o3.updateMatrix();
@@ -113,7 +113,7 @@ export function animate(dt, first) {
       a.h = (a.h ?? h) + wrap(h - (a.h ?? h)) * (1 - Math.exp(-dt * 5));
       vs = Math.hypot(v, Math.min(Math.abs(lv), 1.5)) / a.sc;
       a.f = (a.f ?? a.ph) + (dt * vs) / Math.max(0.2, Athlete.stride(vs, a.gs));
-      a.gyy = 0.05;
+      a.gyy = a.p.yAt ? a.p.yAt(a.x, a.z) : 0.05;
       if (a.fk !== 1) P = vs > 0.5 ? gait(a.f * 2 * PI + 1.7, a.k === 'run') : stand(ex);
     } else if (a.k === 'kid') {
       let dx = a.tx - a.x,

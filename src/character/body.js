@@ -1,5 +1,6 @@
 // Cơ thể theo số đo: trộn dáng gốc MakeHuman (CC0) rồi chỉnh từng vòng cho đúng cm. Hàm thuần, không dùng đồ họa.
 import BD from '../../data/body.json' with { type: 'json' };
+import { bodyShift } from './grow.js';
 export { BD };
 export const KEYS = Object.keys(BD.keys);
 const VAI = 5; // từ khoảng cách hai khớp vai ra bề rộng vai đo ngoài, cm ở người cao 170
@@ -17,7 +18,7 @@ export function sizes(o) {
   for (const k of KEYS) {
     const v = +o['m_' + k],
       L = BD.keys[k];
-    if (v > 0) n[k] = Math.min(L.max, Math.max(L.min, v));
+    n[k] = Math.min(L.max, Math.max(L.min, v > 0 ? v : n[k] + bodyShift(o, k)));
   }
   return n;
 }

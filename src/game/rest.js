@@ -11,6 +11,7 @@ import { o3, wrap, ease } from './util.js';
 import { pos, keys } from './player.js';
 import { FLY } from './camera.js';
 import { ui } from '../ui/menu.js';
+import { BUS } from '../world/landmarks.js';
 import { nearKiosk } from '../shop/kiosks.js';
 
 state.rest = null;
@@ -34,6 +35,7 @@ export function findSpot() {
   if (Math.abs(state.speed) > 2.2) return;
   const k = nearKiosk(pos.x, pos.z);
   if (k) return void (spot = { k: 'shop', q: k });
+  if (Math.hypot(BUS.x + BUS.fx - pos.x, BUS.z + BUS.fz - pos.z) < 2.4) return void (spot = { k: 'bus', q: BUS });
   let b = 2.7;
   for (const q of taps) {
     const d = Math.hypot(q[0] - pos.x, q[1] - pos.z);
@@ -61,6 +63,7 @@ export function useSpot() {
     return;
   }
   if (!spot) return;
+  if (spot.k === 'bus') return emit('bus');
   if (spot.k === 'shop') return emit('shop', spot.q.id);
   if (spot.k === 'climb') {
     const q = spot.q,

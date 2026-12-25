@@ -1,5 +1,5 @@
 import * as T from 'three';
-import * as M from '../maps/cau-giay.js';
+import { M } from '../maps/index.js';
 import * as X from './tex.js';
 import * as G from './geo.js';
 import * as K from './things.js';
@@ -13,6 +13,7 @@ import { obst } from '../game/physics.js';
 import { taps } from '../game/rest.js';
 import { makeLights, stl } from './effects.js';
 import { makeKiosks } from '../shop/kiosks.js';
+import { landmarks, busStop } from './landmarks.js';
 
 export let jets;
 let jetN = 0;
@@ -50,15 +51,18 @@ export function furniture() {
     if (!hard(s[0], s[1], 0.3)) lm.push([s[0], s[1], s[2]]);
   }
   for (let i = 12; i < lp.pts.length; i += 17) {
-    const s = side(lp, i, -oS * 3.55);
+    // Thanh Xuân: ghế phía ngoài, nhìn ra hồ
+    const s = side(lp, i, M.bank ? oS * 3.6 : -oS * 3.55);
     if (
-      G.inside(s[0], s[1], lakeOut) &&
+      (M.bank
+        ? !hard(s[0], s[1], 0.5) && !trees.some((t) => Math.hypot(t.x - s[0], t.z - s[1]) < 1.3)
+        : G.inside(s[0], s[1], lakeOut)) &&
       !hard(s[0], s[1], -0.4) &&
       !paths.some((p) => p.link && nearL(s[0], s[1], p, p.w / 2 + 1))
     ) {
       const r = s[2] + (oS > 0 ? 0 : PI);
       bn.push([s[0], s[1], r]);
-      if (i % 2) bi.push([...side(lp, (i + 3) % lp.pts.length, -oS * 3.3).slice(0, 2), r]);
+      if (i % 2) bi.push([...side(lp, (i + 3) % lp.pts.length, M.bank ? oS * 3.5 : -oS * 3.3).slice(0, 2), r]);
     }
   }
   for (const j of [3, 4, 5])
@@ -87,7 +91,7 @@ export function furniture() {
     }
   }
   small.push(inst(K.bench(), mat.props, bn));
-  inst(K.lamp(), mat.props, lm).castShadow = state.quality > 0;
+  inst(M.bank ? K.lampStar() : K.lamp(), mat.props, lm).castShadow = state.quality > 0;
   inst(K.bin(), mat.props, bi.length ? bi : [[0, 0, 0, -9]]);
   benches.push(...bn);
   for (const [x, z] of lm) obst(x, z, 0.1);
@@ -149,12 +153,7 @@ export function furniture() {
   makeKiosks();
   makeLights(state.LMP);
   makeFence();
-  // cổng
-  const gp = M.m(738, 319),
-    ga = -0.21;
-  add(G.at(K.gate(), gp[0], 0, gp[1], ga), mat.props);
-  for (const s of [-1, 1])
-    solids.push({ c: [gp[0] + Math.cos(0.21) * 17.5 * s, gp[1] + Math.sin(0.21) * 17.5 * s], r: 5.6 });
+  busStop();
   const sign = (txt, w, h, bg, fg, x, y, z, ry, fs = 0.62) => {
     const [c, g] = X.cv(1024, Math.round((1024 * h) / w));
     g.fillStyle = bg;
@@ -172,61 +171,70 @@ export function furniture() {
     me.rotation.y = ry;
     return me;
   };
-  sign('CÔNG VIÊN CẦU GIẤY', 8.4, 0.95, '#8f1d1d', '#f7dc8a', gp[0], 6.75, gp[1], ga);
-  // đài phun nước chính
-  const F = fountain,
-    fc = (r, y0, y1, m) => {
-      const g = G.loft(
-        [
-          [y0, r[0], r[0]],
-          [y1 - 0.03, r[0], r[0]],
-          [y1, r[0] - 0.03, r[0] - 0.03],
-          [y1, r[1], r[1]],
-          [y0, r[1], r[1]],
-        ],
-        72,
-      );
-      const x = add(G.paint(g), m);
-      x.position.set(F.c[0], 0, F.c[1]);
-      x.material.side = T.DoubleSide;
-    };
-  fc([F.r, F.r - 0.62], -0.05, 0.55, mat.curb);
-  fc([2.75, 2.2], -0.05, 0.9, mat.curb);
-  const wd = add(
-    new T.CircleGeometry(F.r - 0.5, 64).rotateX(-PI / 2),
-    new T.MeshPhysicalMaterial({
-      color: 0x0a3d1f,
-      roughness: 0.05,
-      normalMap: water.material.uniforms.normalSampler.value,
-      normalScale: new T.Vector2(0.12, 0.12),
-    }),
-    false,
-  );
-  wd.position.set(F.c[0], 0.36, F.c[1]);
-  const sl = add(new T.CircleGeometry(2.25, 40).rotateX(-PI / 2), mat.sand, false);
-  sl.position.set(F.c[0], 0.86, F.c[1]);
-  const mo = K.monument();
-  mo.position.set(F.c[0], 0.55, F.c[1]);
-  mo.rotation.y = Math.atan2(axN[0], axN[1]);
-  scene.add(mo);
-  solids.push({ c: F.c, r: F.r + 0.35 });
-  {
-    const pad = [];
-    for (let i = 0; i < 46; i++) {
-      const a = ((i % 9) / 9) * 6.28 + rnd() * 0.5,
-        r = 3.2 + rnd() * 1.3,
-        s = 0.14 + rnd() * 0.16,
-        g = new T.CircleGeometry(s, 14, 0.2, 5.9).rotateX(-PI / 2);
-      pad.push(
-        G.paint(
-          G.at(g, F.c[0] + Math.cos(a) * r, 0.375 + rnd() * 0.03, F.c[1] + Math.sin(a) * r, rnd() * 6),
-          [0x2f6d2a, 0x3f7f30, 0x5b7a2a][i % 3],
-        ),
-      );
+  if (M.id === 'caugiay') {
+    // cổng
+    const gp = M.m(738, 319),
+      ga = -0.21;
+    add(G.at(K.gate(), gp[0], 0, gp[1], ga), mat.props);
+    for (const s of [-1, 1])
+      solids.push({ c: [gp[0] + Math.cos(0.21) * 17.5 * s, gp[1] + Math.sin(0.21) * 17.5 * s], r: 5.6 });
+    sign('CÔNG VIÊN CẦU GIẤY', 8.4, 0.95, '#8f1d1d', '#f7dc8a', gp[0], 6.75, gp[1], ga);
+    // đài phun nước chính
+    const F = fountain,
+      fc = (r, y0, y1, m) => {
+        const g = G.loft(
+          [
+            [y0, r[0], r[0]],
+            [y1 - 0.03, r[0], r[0]],
+            [y1, r[0] - 0.03, r[0] - 0.03],
+            [y1, r[1], r[1]],
+            [y0, r[1], r[1]],
+          ],
+          72,
+        );
+        const x = add(G.paint(g), m);
+        x.position.set(F.c[0], 0, F.c[1]);
+        x.material.side = T.DoubleSide;
+      };
+    fc([F.r, F.r - 0.62], -0.05, 0.55, mat.curb);
+    fc([2.75, 2.2], -0.05, 0.9, mat.curb);
+    const wd = add(
+      new T.CircleGeometry(F.r - 0.5, 64).rotateX(-PI / 2),
+      new T.MeshPhysicalMaterial({
+        color: 0x0a3d1f,
+        roughness: 0.05,
+        normalMap: water.material.uniforms.normalSampler.value,
+        normalScale: new T.Vector2(0.12, 0.12),
+      }),
+      false,
+    );
+    wd.position.set(F.c[0], 0.36, F.c[1]);
+    const sl = add(new T.CircleGeometry(2.25, 40).rotateX(-PI / 2), mat.sand, false);
+    sl.position.set(F.c[0], 0.86, F.c[1]);
+    const mo = K.monument();
+    mo.position.set(F.c[0], 0.55, F.c[1]);
+    mo.rotation.y = Math.atan2(axN[0], axN[1]);
+    scene.add(mo);
+    solids.push({ c: F.c, r: F.r + 0.35 });
+    {
+      const pad = [];
+      for (let i = 0; i < 46; i++) {
+        const a = ((i % 9) / 9) * 6.28 + rnd() * 0.5,
+          r = 3.2 + rnd() * 1.3,
+          s = 0.14 + rnd() * 0.16,
+          g = new T.CircleGeometry(s, 14, 0.2, 5.9).rotateX(-PI / 2);
+        pad.push(
+          G.paint(
+            G.at(g, F.c[0] + Math.cos(a) * r, 0.375 + rnd() * 0.03, F.c[1] + Math.sin(a) * r, rnd() * 6),
+            [0x2f6d2a, 0x3f7f30, 0x5b7a2a][i % 3],
+          ),
+        );
+      }
+      add(G.merge(pad), mat.props, false);
     }
-    add(G.merge(pad), mat.props, false);
-  }
+  } else landmarks(sign);
   // sân phía đông
+  const F = fountain;
   const E = east.c;
   for (const [r, y, m] of [
     [5, 0.07, mat.light],
@@ -237,6 +245,7 @@ export function furniture() {
     x.position.set(E[0], y - 0.08, E[1]);
   }
   solids.push({ c: E, r: 1.9 });
+  const fy = fountain.y ?? 0.4;
   // tia nước
   const P = [],
     J = [];
@@ -244,7 +253,7 @@ export function furniture() {
     const a = (j / 12) * 6.28;
     const S =
       j < 12
-        ? [F.c[0] + Math.cos(a) * 4.1, 0.4, F.c[1] + Math.sin(a) * 4.1, -Math.cos(a) * 1.0, 4.4, -Math.sin(a) * 1.0]
+        ? [F.c[0] + Math.cos(a) * 4.1, fy, F.c[1] + Math.sin(a) * 4.1, -Math.cos(a) * 1.0, 4.4, -Math.sin(a) * 1.0]
         : [E[0], 0.4, E[1], 0, j === 12 ? 7.6 : 6.4, 0];
     for (let i = 0; i < (j < 12 ? 70 : 190); i++) {
       P.push(...S.slice(0, 3));
@@ -329,13 +338,8 @@ export function furniture() {
     fl,
   );
   // biển tên phố
-  for (const [t, x, y, r] of [
-    ['PHỐ THÀNH THÁI', 815, 336, -0.27],
-    ['PHỐ TRƯƠNG CÔNG GIAI', 505, 276, -0.2],
-    ['PHỐ HOÀNG QUÁN CHI', 1024, 400, 1.1],
-  ]) {
-    const p = M.m(x, y),
-      s = sign(t, 1.5, 0.42, '#0b3f9c', '#fff', p[0], 2.5, p[1], r, 0.42);
+  for (const [t, p, r] of M.signs) {
+    const s = sign(t, 1.5, 0.42, '#0b3f9c', '#fff', p[0], 2.5, p[1], r, 0.42);
     add(
       G.at(
         G.paint(

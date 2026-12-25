@@ -1,21 +1,11 @@
 // Vẽ lại từ bản đồ OpenStreetMap (toạ độ điểm ảnh z18 -> mét)
-import * as T from 'three';
+import { smooth, offset } from './geo.js';
+export { smooth, offset };
 const S = 0.6407,
   OX = 706,
   OY = 560;
 export const m = (x, y) => [(x - OX) * S, (y - OY) * S];
 const P = (a) => a.map(([x, y]) => m(x, y));
-export function smooth(pts, closed, step = 1.2) {
-  const c = new T.CatmullRomCurve3(
-    pts.map(([x, z]) => new T.Vector3(x, 0, z)),
-    closed,
-    'centripetal',
-  );
-  const n = Math.max(4, Math.round(c.getLength() / step));
-  const r = c.getSpacedPoints(n).map((v) => [v.x, v.z]);
-  if (closed) r.pop();
-  return r;
-}
 export const park = smooth(
   P([
     [503, 291],
@@ -95,25 +85,6 @@ export const lake = smooth(
   true,
   1.2,
 );
-export function offset(poly, d) {
-  // đẩy đa giác kín ra ngoài d mét
-  let A = 0;
-  for (let i = 0; i < poly.length; i++) {
-    const a = poly[i],
-      b = poly[(i + 1) % poly.length];
-    A += a[0] * b[1] - b[0] * a[1];
-  }
-  const s = A > 0 ? 1 : -1,
-    n = poly.length;
-  return poly.map((p, i) => {
-    const a = poly[(i + n - 2) % n],
-      b = poly[(i + 2) % n],
-      dx = b[0] - a[0],
-      dz = b[1] - a[1],
-      L = Math.hypot(dx, dz) || 1;
-    return [p[0] + ((s * dz) / L) * d, p[1] - ((s * dx) / L) * d];
-  });
-}
 export const plaza = { c: m(706, 540), r: 24 };
 export const fountain = { c: m(742, 384), r: 5.4 };
 export const east = { c: m(868, 613), r: 14 };
@@ -701,25 +672,25 @@ export const buildings = [
   ),
 ];
 // dãy nhà ống: từ A đến B, chiều sâu, quay mặt ra bên trái đường A->B
-const R = (a, b, d) => ({ a: m(...a), b: m(...b), d });
+const row = (a, b, d) => ({ a: m(...a), b: m(...b), d });
 export const rows = [
-  R([1028, 610], [1080, 470], 14),
-  R([1110, 480], [1062, 612], 12),
-  R([948, 690], [985, 600], -12),
-  R([1070, 610], [1140, 635], 12),
-  R([1100, 520], [1140, 535], 12),
-  R([675, 62], [745, 78], 16),
-  R([665, 130], [735, 148], -16),
-  R([805, 70], [930, 92], 15),
-  R([800, 125], [905, 150], -15),
-  R([950, 95], [1110, 190], -16),
-  R([955, 120], [1085, 225], 12),
-  R([1130, 215], [1265, 265], 14),
-  R([1125, 255], [1250, 300], -12),
-  R([340, 300], [455, 325], 14),
-  R([335, 440], [425, 450], 13),
-  R([330, 500], [415, 520], -12),
-  R([300, 580], [420, 540], 13),
+  row([1028, 610], [1080, 470], 14),
+  row([1110, 480], [1062, 612], 12),
+  row([948, 690], [985, 600], -12),
+  row([1070, 610], [1140, 635], 12),
+  row([1100, 520], [1140, 535], 12),
+  row([675, 62], [745, 78], 16),
+  row([665, 130], [735, 148], -16),
+  row([805, 70], [930, 92], 15),
+  row([800, 125], [905, 150], -15),
+  row([950, 95], [1110, 190], -16),
+  row([955, 120], [1085, 225], 12),
+  row([1130, 215], [1265, 265], 14),
+  row([1125, 255], [1250, 300], -12),
+  row([340, 300], [455, 325], 14),
+  row([335, 440], [425, 450], 13),
+  row([330, 500], [415, 520], -12),
+  row([300, 580], [420, 540], 13),
 ];
 export const lots = [
   P([
@@ -831,7 +802,7 @@ for (const a of [1.62, 2.75, 0.42]) {
   }
 }
 // ---- đường chạy vòng ngoài: nằm giữa vỉa hè và hàng rào, khép kín quanh công viên ----
-const cross = (A, B) => {
+const meet = (A, B) => {
   let b = [0, 0, 1e9];
   A.forEach((p, i) =>
     B.forEach((q, j) => {
@@ -844,9 +815,9 @@ const cross = (A, B) => {
 const R0 = roads[0].pts,
   R1 = roads[1].pts,
   R2 = roads[2].pts,
-  c01 = cross(R0, R1),
-  c02 = cross(R0, R2),
-  c12 = cross(R1, R2);
+  c01 = meet(R0, R1),
+  c02 = meet(R0, R2),
+  c12 = meet(R1, R2);
 const seg = (a, i, j) => (i < j ? a.slice(i, j + 1) : a.slice(j, i + 1).reverse());
 const inset = (pts, w, d) =>
   pts.map((p, i) => {
@@ -914,3 +885,28 @@ paths.push(ring);
 export const fence = trio(8.6);
 park.length = 0;
 park.push(...fence.filter((_, i) => i % 2 === 0));
+
+// ---- những thứ mỗi bản đồ phải khai báo ----
+export const id = 'caugiay';
+export const mask = { c: [10, 15], s: 460 }; // tâm và cạnh của mặt nạ cỏ, bản đồ đèn (mét)
+export const R = 420; // không đi xa hơn
+export const HC = 700; // nửa cạnh bản đồ nhỏ (điểm ảnh, 2,4 điểm mỗi mét)
+export const thumb = [220, 320, 980];
+export const cross = { p: m(738, 291), a: 0.212 };
+export const scooters = { p: m(690, 331), a: 0.21 };
+export const traffic = {
+  park: [
+    [1, 1],
+    [2, -1],
+    [3, 1],
+    [4, 1],
+  ],
+};
+export const kiosk = [31, -98.5, [22, -92]];
+export const signs = [
+  ['PHỐ THÀNH THÁI', m(815, 336), -0.27],
+  ['PHỐ TRƯƠNG CÔNG GIAI', m(505, 276), -0.2],
+  ['PHỐ HOÀNG QUÁN CHI', m(1024, 400), 1.1],
+];
+export const bus = { p: m(800, 322), r: -0.27 };
+export const far = [235, 330, 48];

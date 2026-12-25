@@ -1,3 +1,4 @@
+import { M } from '../maps/index.js';
 // Đồng hồ xe đạp (thiết kế riêng, kiểu máy đo GPS gắn ghi đông)
 const W = 300,
   H = 400;
@@ -141,14 +142,14 @@ export class Edge {
       g.translate(W / 2, 230);
       g.rotate(heading);
       g.scale(0.95, 0.95);
-      g.translate(-(pos.x * 2.4 + 700), -(pos.z * 2.4 + 700));
+      g.translate(-(pos.x * 2.4 + M.HC), -(pos.z * 2.4 + M.HC));
       g.drawImage(base, 0, 0);
       g.strokeStyle = '#d6249f';
       g.lineWidth = 5;
       g.lineJoin = 'round';
       g.beginPath();
       this.trail.forEach(([x, z], i) =>
-        i ? g.lineTo(x * 2.4 + 700, z * 2.4 + 700) : g.moveTo(x * 2.4 + 700, z * 2.4 + 700),
+        i ? g.lineTo(x * 2.4 + M.HC, z * 2.4 + M.HC) : g.moveTo(x * 2.4 + M.HC, z * 2.4 + M.HC),
       );
       g.stroke();
       g.restore();
