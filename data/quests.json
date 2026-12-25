@@ -1,0 +1,15 @@
+{
+  "daily": 3,
+  "pool": [
+    { "id": "run", "group": "run", "text": "Chạy {n} km", "key": "runKm", "base": 3, "perLevel": 0.15, "step": 0.5, "xp": 30 },
+    { "id": "long", "group": "run", "text": "Chạy liền {n} km không nghỉ", "key": "longest", "base": 2, "perLevel": 0.2, "step": 0.5, "xp": 40 },
+    { "id": "bike", "group": "bike", "text": "Đạp xe {n} km", "key": "bikeKm", "base": 5, "perLevel": 0.3, "step": 1, "xp": 30 },
+    { "id": "steady", "group": "skill", "text": "Giữ nhịp đều {n} phút", "key": "steadyMin", "base": 5, "perLevel": 0.3, "step": 1, "xp": 30 },
+    { "id": "fast", "group": "skill", "text": "Chạy nhanh {n} km", "key": "fastKm", "base": 0.5, "perLevel": 0.07, "step": 0.5, "xp": 35 },
+    { "id": "jump", "group": "fun", "text": "Nhảy {n} lần", "key": "jumps", "base": 5, "perLevel": 0.3, "step": 1, "xp": 20 },
+    { "id": "greet", "group": "fun", "text": "Chào {n} người", "key": "greets", "base": 3, "perLevel": 0.1, "step": 1, "xp": 20 },
+    { "id": "climb", "group": "fun", "text": "Trèo qua hàng rào {n} lần", "key": "climbs", "base": 1, "perLevel": 0.05, "step": 1, "xp": 20 },
+    { "id": "tap", "group": "care", "text": "Uống nước ở vòi {n} lần", "key": "taps", "base": 1, "perLevel": 0, "step": 1, "xp": 20 },
+    { "id": "stretch", "group": "care", "text": "Giãn cơ ở nhà {n} lần", "key": "stretch", "base": 1, "perLevel": 0, "step": 1, "xp": 20 }
+  ]
+}
