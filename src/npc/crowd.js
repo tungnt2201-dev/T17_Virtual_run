@@ -5,6 +5,7 @@ import * as G from '../world/geo.js';
 import { People } from './people.js';
 import * as K from '../world/things.js';
 import { state } from '../state.js';
+import { KIOSKS } from '../shop/kiosks.js';
 import { rnd, seed, PI, scene } from '../world/core.js';
 import { paths, roads, lake, plaza, fountain, axN, nearL, hard, solids } from '../world/solids.js';
 import { mat } from '../world/materials.js';
@@ -35,7 +36,7 @@ export function crowd() {
     (u, v) => [0, 0, 0, X.fbm(u, v, 5, 3) * 1.4 + 0.12 * Math.sin(u * 400) * Math.sin(v * 400), 1],
     3,
   ).normalMap;
-  ppl = new People(scene, NP + 1 + 14 + EX, fab);
+  ppl = new People(scene, NP + 1 + 14 + EX + KIOSKS.length, fab);
   seed(61);
   const skin = ['#d9a57e', '#cc946b', '#e3b693', '#c08860'],
     tops = [
@@ -95,6 +96,7 @@ export function crowd() {
       });
     }
   }
+  let seller;
   {
     let e = NP + 15;
     const add2 = (k, x, z, h, o = {}, d = {}) => {
@@ -112,6 +114,7 @@ export function crowd() {
       actors.push(a);
       return a;
     };
+    seller = (x, z, h, want) => add2('talk', x, z, h, { want, gz: (t) => 0.4 * Math.sin(t * 0.35) });
     // nhóm tập: xếp hàng nhìn về người hướng dẫn
     const sx = -axN[1],
       sz = axN[0],
@@ -169,11 +172,14 @@ export function crowd() {
         x,
         z,
         rnd() * 6,
-        { tx: x, tz: z, tt: 0, v: 2, ph: rnd() * 6, sc: 0.6 + rnd() * 0.12 },
+        { tx: x, tz: z, tt: 0, v: 2, ph: rnd() * 6, sc: 0.66 + rnd() * 0.16 }, // 116–143 cm
         { top: pk(['#e8b62c', '#d977a0', '#2e7d5b', '#e2632b', '#3b7dd8']), short: true },
       );
     }
   }
+  // người bán hàng ở ki-ốt
+  for (const q of KIOSKS)
+    seller(q.x + q.fx * 0.25, q.z + q.fz * 0.25, Math.atan2(-q.fx, -q.fz), q.id === 'food' ? 'cf' : 'cm');
   {
     let n = 0;
     const W = ['of', 'cm', 'cf', 'om', 'cf', 'cm'],
@@ -189,7 +195,8 @@ export function crowd() {
       d2 = 0;
     for (const a of actors) {
       a.ty =
-        a.k === 'run'
+        a.want ??
+        (a.k === 'run'
           ? r2++ % 2
             ? 'rf'
             : 'rm'
@@ -207,7 +214,7 @@ export function crowd() {
                       : 'cf'
                     : d2++ % 2
                       ? 'kf'
-                      : 'km';
+                      : 'km');
       const F = a.ty[1] === 'f' || a.ty === 'of',
         old = a.ty[0] === 'o',
         L = ppl.look[a.i],
@@ -219,7 +226,8 @@ export function crowd() {
         arm: 0.85 + ((a.i * 7) % 10) * 0.035,
         step: 0.94 + ((a.i * 3) % 7) * 0.02,
       };
-      a.sc = kid ? a.sc : (F ? 0.93 : 1) * (old ? 0.955 : 1) * (0.98 + rnd() * 0.05);
+      // người mẫu cao 175 cm; chiều cao thật: nam 170, nữ 158, người già thấp hơn 5 cm, lệch tối đa 7 cm
+      a.sc = kid ? a.sc : ((F ? 158 : 170) - (old ? 5 : 0) + (rnd() - 0.5) * 14) / 175;
       if (old && a.k === 'walk') a.v *= 0.82;
       a.hat = a.ty === 'of' && a.k === 'walk' && n++ % 2 === 0;
       const tp = F

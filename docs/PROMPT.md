@@ -51,6 +51,7 @@ Tách `legacy/` thành module; tạo `MotionSource` cho điều khiển cảm �
 
 ### Giai đoạn 3: Kinh tế và cửa hàng
 Xu (chạy 10/km, đạp 4/km, 3 nhiệm vụ ngày × 20, chuỗi 7 ngày 100, giao đồ 30–80) và huy chương. Ki-ốt trong công viên: dinh dưỡng (5–60), đồ chạy (100–2.500), phụ kiện (80–1.500), xe đạp và phụ tùng (100–12.000), sửa xe (20–150), hồi phục (50–200), đồ trong nhà (300–5.000). Thử đồ trên bàn xoay; giày và xe mòn theo km.
+Màn hình chủ khi mở app: chọn nơi chạy (`data/maps.json`), vào Nhà, Cửa hàng, Điện thoại, Thay đồ, Hồ sơ, Cài đặt; quay lại được từ mọi nơi. Điện thoại: nhắn tin và gọi huấn luyện viên. Mỗi giai đoạn nâng thêm hình người và cảnh 3D.
 **Xong khi:** mua, dùng, hỏng, sửa được; mô phỏng 8 tuần cho thấy giá cân bằng.
 
 ### Giai đoạn 4: Trưởng thành, giải đầu tiên, bản đồ đợt 1

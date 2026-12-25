@@ -45,3 +45,9 @@ test('bộ nhớ bị chặn vẫn chơi được', () => {
   assert.equal(s.set('tod', 2), false);
   assert.equal(s.get('tod'), 2);
 });
+test('nâng từ bản 2: giữ đồ đang mặc, thưởng xu theo quãng đường', () => {
+  const look = { top: 'jersey', bike: 'mtb', shoe: 'sneak' };
+  const d = upgrade({ v: 2, settings: { look }, game: { level: 4, total: { runKm: 20, bikeKm: 10 } } });
+  assert.equal(d.v, VERSION); assert.equal(d.game.eq.bike, 'mtb'); assert.ok(d.game.own.includes('top:jersey')); assert.equal(d.game.xu, 300); assert.equal(d.game.level, 4);
+  assert.equal(upgrade({ v: 2, settings: {}, game: null }).game, null);
+});

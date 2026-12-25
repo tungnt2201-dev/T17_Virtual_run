@@ -57,7 +57,7 @@ with sync_playwright() as p:
     # hết năng lượng
     tap('out');J("()=>{APP.set({mode:'run',v:0});APP.career.g.energy=.2;APP.keys.up=true;for(let i=0;i<600;i++)APP.sim(1/30);APP.keys.up=false}")
     ok('hết năng lượng thì chỉ đi bộ',J("APP.speed")<=1.5+1e-6 and G('energy')==0,J("document.querySelector('#tip').textContent"));shot('het_suc')
-    J("APP.go(1/30,60)");J("()=>{APP.edge;document.querySelector('[data-a=career]').click()}");J("()=>{APP.set({mode:'run',v:0});APP.keys.up=true;for(let i=0;i<300;i++)APP.sim(1/30);APP.keys.up=false}")
+    J("APP.go(1/30,60)");J("()=>{APP.edge;document.querySelector('[data-a=career]').click()}");tap('go');J("()=>{APP.set({mode:'run',v:0});APP.keys.up=true;for(let i=0;i<300;i++)APP.sim(1/30);APP.keys.up=false}")
     ok('chơi tự do như bản cũ',J("APP.speed")>3.6 and not pg.is_visible('#stt'),J("APP.speed"))
     ok('không lỗi trang',not e,e[:3]);b.close()
 sys.exit(bool(bad))

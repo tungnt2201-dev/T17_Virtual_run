@@ -5,6 +5,8 @@ import { $, rd } from '../world/core.js';
 import { snd } from '../world/ambience.js';
 import { wd, closeWd } from '../ui/wardrobe.js';
 import { note } from '../ui/menu.js';
+import { homeBack, openMain } from '../ui/home.js';
+import { phoneOpen, closePhone } from '../ui/phone.js';
 import { keys } from '../game/player.js';
 
 const quiet = (off) => {
@@ -18,9 +20,12 @@ rd.domElement.addEventListener('webglcontextrestored', () => location.reload());
 
 let last = -1e9;
 export function back() {
+  if (phoneOpen()) return (closePhone(), 'phone');
   if (wd && !wd.home) return (closeWd(), 'wardrobe');
   for (const id of ['sum', 'sheet', 'day'])
     if ($(id).classList.contains('open')) return ($(id).classList.remove('open'), id);
+  if (homeBack()) return 'home';
+  if (!wd) return (openMain(), 'main');
   const now = performance.now();
   if (now - last < 2500) return 'exit';
   last = now;

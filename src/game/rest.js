@@ -11,6 +11,7 @@ import { o3, wrap, ease } from './util.js';
 import { pos, keys } from './player.js';
 import { FLY } from './camera.js';
 import { ui } from '../ui/menu.js';
+import { nearKiosk } from '../shop/kiosks.js';
 
 state.rest = null;
 export let spot = null;
@@ -31,6 +32,8 @@ export function findSpot() {
     if (spot) return;
   }
   if (Math.abs(state.speed) > 2.2) return;
+  const k = nearKiosk(pos.x, pos.z);
+  if (k) return void (spot = { k: 'shop', q: k });
   let b = 2.7;
   for (const q of taps) {
     const d = Math.hypot(q[0] - pos.x, q[1] - pos.z);
@@ -58,6 +61,7 @@ export function useSpot() {
     return;
   }
   if (!spot) return;
+  if (spot.k === 'shop') return emit('shop', spot.q.id);
   if (spot.k === 'climb') {
     const q = spot.q,
       sd = (pos.x - q.x) * q.nx + (pos.z - q.z) * q.nz > 0 ? 1 : -1,

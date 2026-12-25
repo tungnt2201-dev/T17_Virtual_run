@@ -22,12 +22,14 @@ Mỗi lần đẩy mã, GitHub Actions kiểm tra, build APK, mở thử trên m
 - `src/world`, `src/maps`: cảnh vật, bản đồ
 - `src/character`, `src/npc`: nhân vật, trang phục, người trong công viên
 - `src/game`: di chuyển, va chạm, nghỉ, góc nhìn; `rules.js` là luật chơi thuần, `career.js` nối luật với phần 3D
-- `src/coach`: huấn luyện viên
-- `data/*.json`: mọi con số và câu chữ của luật chơi (năng lượng, cấp, nhiệm vụ, giáo án); sửa ở đây rồi chạy `npm test`
+- `src/coach`: huấn luyện viên; `chat.js` hiểu tin nhắn theo từ khóa, chạy trên máy
+- `src/shop`: `shop.js` là luật mua bán, độ mòn, đồ trong nhà (hàm thuần); `kiosks.js` là ki-ốt và giao hàng trong công viên
+- `data/*.json`: mọi con số và câu chữ của luật chơi (năng lượng, cấp, nhiệm vụ, giáo án, giá đồ, nơi chạy, số đo cơ thể, câu trả lời của huấn luyện viên); sửa ở đây rồi chạy `npm test`
 - `src/input`: nút, cử chỉ, `motion.js` (đầu vào chuyển động chung), phần riêng cho điện thoại
 - `src/storage`: file lưu có phiên bản
-- `src/ui`: màn hình Nhà, tùy chọn, đồng hồ, phòng thay đồ
+- `src/ui`: màn hình chủ, Nhà, cửa hàng, điện thoại, tùy chọn, đồng hồ, phòng thay đồ
 - `tests/unit`: chạy bằng `npm test`; `tests/browser`: cần Python, Playwright, OpenCV, numpy
+- `tools/`: mã Python đã dùng để dựng dữ liệu người từ MakeHuman (để tham khảo, đường dẫn theo máy dựng)
 - `legacy/`: bản web v8 để đối chiếu; `docs/PROMPT.md`: kế hoạch; `docs/KHOA_KY.md`: tạo khóa ký
 
 Nguồn tài nguyên: `CREDITS.md`.

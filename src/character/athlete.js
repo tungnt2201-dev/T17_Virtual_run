@@ -76,6 +76,7 @@ function clothMat(data, cyc, bib, kit, this_fp, fade, kitU, cas, tex) {
     uNk: { value: new THREE.Vector4() },
     uHair: { value: new THREE.Color(1, 1, 1) },
     uSway: { value: new V() },
+    uBlink: { value: 0 },
   };
   if (data.opt) {
     const o = data.opt,
@@ -97,6 +98,7 @@ function clothMat(data, cyc, bib, kit, this_fp, fade, kitU, cas, tex) {
       u.uNk.value.set(0, N[1] + (sg ? 0.012 : 0.022) * k, N[2] + (sg ? 0.03 : 0.014) * k, (sg ? 0.098 : 0.079) * k);
     }
     kitU.sway = u.uSway.value;
+    kitU.blink = u.uBlink;
   }
   Object.assign(kitU, { top: u.uTop.value, sh: u.uSh.value, skin: u.uSkin.value });
   m.onBeforeCompile = (s) => {
@@ -124,11 +126,11 @@ float isShort(vec3 r,vec4 a){
 `;
     s.vertexShader =
       head +
-      'attribute vec4 aR;\n' +
+      'attribute vec4 aR;attribute vec3 aB;uniform float uBlink;\n' +
       s.vertexShader.replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
-vR=position;vA=aR;vN0=normal;
+vR=position;vA=aR;vN0=normal;transformed+=aB*uBlink;
 {float c=max(isTop(position,aR),isShort(position,aR));
  transformed+=normal*c*(uKind>2.5?(uK3.x>1.5&&uK3.x<2.5&&isTop(position,aR)>.5?.0065:.0028):uKind>.5?.0018:.0032);
  if(uKind>2.5&&aR.w>3.5&&aR.w<4.5&&position.y<uE.y){float d=uE.y-position.y;transformed+=uSway*d*smoothstep(0.,.05,d);}
@@ -136,7 +138,7 @@ vR=position;vA=aR;vN0=normal;
       );
     s.fragmentShader =
       head +
-      'float gR=.6;\n' +
+      'float gR=.6,gSk=0.;\n' +
       s.fragmentShader
         .replace('#include <map_fragment>', '')
         .replace(
@@ -149,7 +151,12 @@ if(uKind>2.5&&vA.x<.3&&vR.y>uHem+.012&&vR.y<uHip+.22&&(vA.w<.5||(vA.w>4.5&&vMapU
 vec3 r=vR;float ax=abs(r.x);
 float n=fract(sin(dot(floor(r*420.),vec3(12.9,78.2,37.7)))*43758.5);
 vec3 c=tx.rgb;float rough=.52;
-if(vA.w<.5)c*=uSkin;
+if(vA.w<.5){c*=uSkin;gSk=1.;
+ if(uKind>2.5){ // da hồng hơn ở má, khuỷu, gối
+  float kn=vA.x<.3?exp(-pow((r.y-uKnee)/.045,2.))*smoothstep(0.,.05,r.z-uHeadZ+.06):exp(-pow((vA.y-.52)/.05,2.))*.7;
+  float ch=vA.x<.3&&r.y>uE.y-.07&&r.y<uE.y-.01?exp(-pow((ax-.042)/.02,2.)-pow((r.y-uE.y+.038)/.018,2.))*smoothstep(uE.z-.05,uE.z-.01,r.z):0.;
+  c*=mix(vec3(1.),vec3(1.05,.88,.85),clamp(kn*.25+ch*.7,0.,1.));
+  if(vA.x<.3)c*=mix(vec3(1.),vec3(.99,1.09,1.12),1.-smoothstep(uHip-.15,uHip,r.y));}}
 else if(vA.w<1.5){c*=uTop*1.75;rough=.9;}
 else if(vA.w<2.5){c*=uSh*2.6;rough=.7;}
 else if(vA.w<3.5){rough=.12;}
@@ -188,10 +195,20 @@ if(vA.w<.5&&uKind<1.5){
  if(uKind>.5&&vA.z>.55){c=vec3(.016)*(1.+n);rough=.6;}
  if(uKind<.5&&r.x>0.&&vA.y>.9&&vA.y<.985&&vA.x>.5){c=vec3(.012);rough=.25;}
 }
+if(vA.w>.5||isTop(r,vA)>.5||isShort(r,vA)>.5||(uKind>2.5&&uSk>.5&&vA.x<.3&&r.y<(uSk>1.5?uKnee-.13:.155)))gSk=0.;
 gR=rough;diffuseColor.rgb=c;`,
         )
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gR;')
         .replace('#include <alphatest_fragment>', '')
+        .replace(
+          '#include <lights_fragment_end>',
+          `#include <lights_fragment_end>
+#if NUM_DIR_LIGHTS>0
+if(gSk>.5){ // ánh sáng thấm qua da: viền tối ấm và mềm hơn
+ float nl=dot(normal,directionalLights[0].direction),w=smoothstep(-.4,.08,nl)*(1.-smoothstep(.05,.5,nl));
+ reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(.055,.018,.01)*w*directionalLights[0].color;}
+#endif`,
+        )
         .replace(
           '#include <normal_fragment_maps>',
           `
@@ -203,7 +220,7 @@ gR=rough;diffuseColor.rgb=c;`,
 }`,
         );
   };
-  m.customProgramCacheKey = () => 'cloth4';
+  m.customProgramCacheKey = () => 'cloth5';
   return m;
 }
 
@@ -298,6 +315,7 @@ export class Athlete {
       flat = /sandal|strap/.test(kind),
       sneak = /sneak|high/.test(kind),
       dress = kind === 'dress',
+      foam = kind === 'race' ? 0.032 : kind === 'tempo' ? 0.022 : 0, // đế xốp dày
       hi = kind === 'high' ? 0.05 : 0,
       cy = this.cyc && !kind,
       hc = hex && new THREE.Color(hex),
@@ -355,14 +373,16 @@ export class Athlete {
         ? new THREE.Color(0.015, 0.012, 0.01)
         : cy
           ? new THREE.Color(0.02, 0.02, 0.02)
-          : new THREE.Color(0.85, 0.85, 0.82);
+          : kind === 'race'
+            ? new THREE.Color(0.95, 0.95, 0.93)
+            : new THREE.Color(0.85, 0.85, 0.82);
     for (let i = 0; i <= N; i++) {
       const u = i / N,
         z = z0 + (z1 - z0) * u,
         sm = (k) => (sl[Math.max(0, i - 1)][k] + 2 * sl[i][k] + sl[Math.min(N, i + 1)][k]) / 4;
       const end = Math.min(1, Math.sqrt(Math.sin(Math.PI * Math.min(0.985, Math.max(0.015, u))) * 2.2));
       const cx = (sm(0) + sm(1)) / 2,
-        w = ((sm(1) - sm(0)) / 2 + 0.0025) * end;
+        w = ((sm(1) - sm(0)) / 2 + 0.0025 + foam * 0.12) * end;
       let top = Math.min(
         sm(2) + 0.004,
         u < 0.45 ? 0.092 + hi * (u < 0.3 ? 1 : 1 - (u - 0.3) / 0.15) : 0.092 - (u - 0.45) * 0.13,
@@ -385,8 +405,10 @@ export class Athlete {
           ? sn > 0.3
             ? up.clone().multiplyScalar(0.55)
             : sole
-          : y < (dress ? 0.0 : sneak ? 0.016 : 0.012)
-            ? sole
+          : y < (foam || (dress ? 0.0 : sneak ? 0.016 : 0.012))
+            ? foam && y < -0.012
+              ? acc
+              : sole
             : sneak && u > 0.86 && y < 0.05
               ? sole
               : y < 0.04 && u > 0.15 && u < 0.7 && Math.abs(c) > 0.8
@@ -784,6 +806,12 @@ export class Athlete {
           ax = dir.cross(H.n).normalize();
         this.B[n].quaternion.setFromAxisAngle(ax, curl * (f === 'thumb' ? 0.55 : k === 1 ? 0.9 : 1.05));
       }
+  }
+  // chớp mắt: 3–5 giây một lần, mỗi lần khoảng 0,15 giây
+  life(t) {
+    if (!this.kitU.blink) return;
+    if (!(this.bt > t - 0.2) || this.bt > t + 8) this.bt = t + 2.6 + 2.4 * Math.abs(Math.sin(t * 7.3));
+    this.kitU.blink.value = Math.max(0, 1 - Math.abs(t - this.bt) / 0.075);
   }
   setFade(k) {
     this.fade.value = k;

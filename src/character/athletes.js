@@ -121,6 +121,7 @@ export function athletes() {
       ),
       gr = new T.Group();
     gr.add(bk.g, A.group);
+    gr.scale.setScalar(170 / 175);
     add1(gr);
     npcB.push({ A, bk, gr, s: paths[0].pts.length * (0.3 + 0.45 * i), v: 5.4 + i * 0.7, a: i * 2, d: 0 });
   }
@@ -155,7 +156,7 @@ let dirty = false;
 export const sty = (o) => ({
   run: o.run,
   walk: o.walk,
-  step: (o.step * o.h) / 174,
+  step: (o.step * o.h) / 170,
   arm: o.arm,
   knee: o.knee,
   lean: o.lean,
@@ -177,7 +178,7 @@ async function dress1() {
         d = await build(o),
         A = new Athlete(d, { bib: state.bib }),
         C = new Athlete(d, { cyclist: true, bib: state.bib }),
-        b = makeBike(state.edge.tex, { type: o.bike, color: o.bikec, k: d.top / 1.77 }),
+        b = makeBike(state.edge.tex, { type: o.bike, color: o.bikec, k: d.top / 1.75 }),
         rg = new T.Group();
       rg.add(b.g, C.group);
       C.root = rg;

@@ -51,9 +51,10 @@ import { camera } from './game/camera.js';
 import { wd, wdStep } from './ui/wardrobe.js';
 import { post, size, perf, setPerf, draw } from './world/render.js';
 import { mini, hud } from './ui/hud.js';
-import { ui, setWatch, tip } from './ui/menu.js';
+import { ui, setWatch } from './ui/menu.js';
 import { career, init } from './game/career.js';
-import { openHome } from './ui/home.js';
+import { openMain } from './ui/home.js';
+import './ui/phone.js';
 
 (async () => {
   try {
@@ -114,8 +115,7 @@ import { openHome } from './ui/home.js';
     camera(0);
     rider(0);
     draw();
-    if (career.on) openHome();
-    else tip();
+    openMain();
     save.set('loading', false);
     console.info('T17 sẵn sàng sau ' + Math.round(performance.now()) + ' ms');
     $('load').classList.add('off');
@@ -143,7 +143,7 @@ import { openHome } from './ui/home.js';
         wdStep(dt);
         rider(dt);
       } else {
-        step(dt);
+        if (!state.paused) step(dt);
         animate(dt);
         others(dt);
         rider(dt);
@@ -160,7 +160,7 @@ import { openHome } from './ui/home.js';
         state.hT = 0;
         hud();
       }
-      if (wd) {
+      if (wd || state.paused) {
         fr = acc = 0;
       } else (fr++, (acc += raw));
       if (acc > 0.6) {

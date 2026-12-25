@@ -1,0 +1,78 @@
+{
+  "start": { "xu": 60, "eq": { "top": "ao1", "bot": "shorts", "shoe": "run", "hat": "none", "neck": "none", "glass": "none", "ear": "none", "pack": "none", "watch": 0, "glove": 0, "bike": "city" }, "shoeKm": 70, "tire": 70, "chain": 60 },
+  "earn": { "runKm": 10, "walkKm": 5, "bikeKm": 4, "quest": 20, "streak7": 100, "job": [30, 80], "jobsPerDay": 2 },
+  "slots": { "base": 4, "vest": 3, "bag": 2 },
+  "food": {
+    "water": { "name": "Nước lọc", "price": 5, "water": 30, "pocket": 1 },
+    "banana": { "name": "Chuối", "price": 10, "energy": 10, "food": 12, "pocket": 1, "daily": 1 },
+    "coffee": { "name": "Cà phê", "price": 15, "energy": 8, "water": -5, "perDay": 1 },
+    "drink": { "name": "Nước điện giải", "price": 20, "energy": 10, "water": 35, "pocket": 1, "daily": 1 },
+    "bread": { "name": "Bánh mì trứng", "price": 25, "energy": 12, "food": 28, "pocket": 1 },
+    "gel": { "name": "Gel năng lượng", "price": 30, "energy": 18, "pocket": 1 },
+    "pho": { "name": "Phở bò", "price": 40, "energy": 20, "food": 45, "water": 20 },
+    "rice": { "name": "Cơm gà", "price": 45, "energy": 24, "food": 58 },
+    "protein": { "name": "Sữa đạm", "price": 50, "energy": 5, "food": 15, "sore": 12, "perDay": 1 }
+  },
+  "wear": {
+    "top": { "ao1": 0, "bra": 160, "singlet": 150, "tee": 180, "ao2": 200, "aonu": 0, "thun3": 220, "long": 260, "somi": 300, "jersey": 320, "khoac": 450, "dam": 500, "vest": 1500, "none": 0 },
+    "bot": { "shorts": 0, "half": 220, "tight": 260, "jean": 300, "jeannu": 300, "quanngan": 240, "quantay": 600 },
+    "shoe": { "run": 120, "sandal": 60, "strap": 120, "sneak": 350, "high": 400, "dress": 700, "tempo": 900, "race": 2500, "bare": 0 },
+    "hat": { "none": 0, "band": 60, "non": 80, "visor": 100, "cap": 120, "capb": 120, "beanie": 130, "bucket": 150 },
+    "neck": { "none": 0, "ran": 60, "buff": 80, "scarf": 120 },
+    "glass": { "none": 0, "round": 150, "sun": 250, "sport": 350 },
+    "ear": { "none": 0, "buds": 500, "over": 800 },
+    "pack": { "none": 0, "bag": 300, "vest": 650 },
+    "watch": { "0": 0, "1": 1200 },
+    "glove": { "0": 0, "1": 90 },
+    "bike": { "city": 0, "fold": 1500, "fixie": 2600, "mtb": 4200, "road": 9000 }
+  },
+  "renew": 0.6,
+  "fx": {
+    "shoe": {
+      "run": { "life": 140, "e": 1, "v": 1, "text": "Bền, đủ dùng" },
+      "tempo": { "life": 180, "e": 0.94, "v": 1.03, "text": "Êm hơn, đỡ tốn sức 6%" },
+      "race": { "life": 80, "e": 0.88, "v": 1.06, "text": "Nhanh nhất, đỡ tốn sức 12%, mau mòn" },
+      "sneak": { "life": 120, "e": 1.08, "v": 0.97, "text": "Đẹp, chạy hơi nặng" },
+      "high": { "life": 120, "e": 1.1, "v": 0.96, "text": "Đẹp, chạy hơi nặng" },
+      "dress": { "life": 60, "e": 1.3, "v": 0.85, "text": "Để đi làm, đừng chạy" },
+      "sandal": { "life": 60, "e": 1.25, "v": 0.85, "text": "Để đi dạo" },
+      "strap": { "life": 90, "e": 1.15, "v": 0.92, "text": "Mát chân, chạy được" },
+      "bare": { "life": 1000000, "e": 1.1, "v": 0.93, "sore": 1.3, "text": "Mau mỏi chân" }
+    },
+    "top": { "singlet": { "e": 0.97 }, "tee": { "e": 0.98 }, "long": { "e": 0.98 }, "bra": { "e": 0.97 }, "thun3": { "e": 0.98 }, "jersey": { "be": 0.96 }, "vest": { "e": 1.12 }, "khoac": { "e": 1.08 }, "dam": { "e": 1.06 }, "somi": { "e": 1.04 } },
+    "bot": { "half": { "e": 0.98, "be": 0.96 }, "tight": { "e": 0.98, "be": 0.97 }, "jean": { "e": 1.08, "be": 1.06 }, "jeannu": { "e": 1.08, "be": 1.06 }, "quantay": { "e": 1.08 } },
+    "hat": { "cap": { "water": 0.92 }, "capb": { "water": 0.95 }, "visor": { "water": 0.92 }, "bucket": { "water": 0.9 }, "non": { "water": 0.88 }, "band": { "water": 0.96 } },
+    "watch": { "1": { "tech": 1.2 } },
+    "ear": { "buds": { "will": 1.15 }, "over": { "will": 1.15 } },
+    "glove": { "1": { "bsore": 0.9 } },
+    "bike": {
+      "city": { "v": 0.86, "e": 1.08, "text": "Xe phố, chậm mà chắc" },
+      "fold": { "v": 0.86, "e": 1.02, "text": "Gọn, nhẹ hơn xe phố" },
+      "fixie": { "v": 0.95, "e": 0.98, "text": "Nhanh trên đường phẳng" },
+      "mtb": { "v": 0.92, "e": 1, "wear": 0.5, "text": "Bền, ít hỏng" },
+      "road": { "v": 1.06, "e": 0.88, "text": "Nhanh nhất, đỡ tốn sức" }
+    }
+  },
+  "service": {
+    "tire": { "name": "Vá, bơm lốp", "price": 30 },
+    "chain": { "name": "Rửa, tra xích", "price": 20 }
+  },
+  "part": {
+    "tire2": { "name": "Lốp chống thủng", "price": 400, "text": "Lốp mòn chậm một nửa" },
+    "saddle": { "name": "Yên êm", "price": 300, "text": "Đạp xe đỡ mỏi 40%" },
+    "light": { "name": "Đèn sáng", "price": 250, "text": "Đạp buổi tối thêm 20% XP" }
+  },
+  "care": {
+    "ice": { "name": "Bồn đá", "price": 50, "sore": 18, "minutes": 20 },
+    "massage": { "name": "Massage", "price": 80, "sore": 32, "minutes": 45 },
+    "class": { "name": "Lớp giãn cơ", "price": 120, "sore": 8, "recovery": 0.8, "minutes": 60 }
+  },
+  "house": {
+    "trophy": { "name": "Tủ huy chương", "price": 500, "text": "Ý chí tăng nhanh hơn 20%" },
+    "roller": { "name": "Con lăn giãn cơ", "price": 600, "text": "Giãn cơ ở nhà bớt mỏi gần gấp đôi" },
+    "fridge": { "name": "Tủ lạnh", "price": 700, "text": "Mỗi sáng thêm 1 chuối, 1 nước điện giải" },
+    "kitchen": { "name": "Bếp đầy đủ", "price": 900, "text": "Mỗi bữa ở nhà thêm 6 năng lượng" },
+    "bed": { "name": "Giường tốt", "price": 1200, "text": "Ngủ hồi thêm 10 năng lượng" },
+    "chair": { "name": "Ghế massage", "price": 2500, "text": "Mỗi đêm bớt mỏi thêm 8" }
+  }
+}

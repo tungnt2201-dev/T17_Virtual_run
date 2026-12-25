@@ -1,16 +1,38 @@
 // File lưu: một khóa JSON có số phiên bản. Mỗi lần đổi cấu trúc: tăng VERSION và thêm một bước vào STEPS.
 export const KEY = 't17vr';
-export const VERSION = 2;
+export const VERSION = 3;
 
 // Khóa rời của bản web v8 trở về trước -> tên mới
 const OLD = { cvq: 'quality', cvt: 'tod', cvl: 'look', cvs: 'sound', cvw2: 'watch', cvp: 'pads', cvh: 'tips' };
 
 const isObj = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
 
+// Nhân vật có từ trước khi có cửa hàng: giữ mọi món đang mặc, được thưởng xu theo quãng đường đã đi
+const GEAR = ['top', 'bot', 'shoe', 'hat', 'neck', 'glass', 'ear', 'pack', 'watch', 'glove', 'bike'];
+const FIRST = {
+  top: 'singlet',
+  bot: 'shorts',
+  shoe: 'run',
+  hat: 'none',
+  neck: 'none',
+  glass: 'sport',
+  ear: 'none',
+  pack: 'none',
+  watch: 1,
+  glove: 0,
+  bike: 'road',
+};
+function grant(g, look) {
+  const eq = Object.fromEntries(GEAR.map((k) => [k, look?.[k] ?? FIRST[k]]));
+  const run = (+g.total?.runKm || 0) * 10 + (+g.total?.bikeKm || 0) * 4;
+  return { ...g, eq, own: GEAR.map((k) => k + ':' + eq[k]), xu: Math.round(Math.min(800, 60 + run)) };
+}
+
 // STEPS[n] nâng dữ liệu từ phiên bản n lên n+1
 const STEPS = [
   (d) => ({ v: 1, settings: isObj(d.settings) ? d.settings : {} }),
   (d) => ({ ...d, v: 2, game: null }), // 2: thêm nhân vật
+  (d) => ({ ...d, v: 3, game: isObj(d.game) ? grant(d.game, d.settings?.look) : null }), // 3: thêm xu và đồ sở hữu
 ];
 
 export function upgrade(data) {

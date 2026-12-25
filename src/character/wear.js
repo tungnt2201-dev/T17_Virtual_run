@@ -1,6 +1,7 @@
 // Phòng thay đồ: ghép người từ các mảnh MakeHuman (CC0) ngay trên máy: dáng người, khuôn mặt, tóc, áo quần
 import * as THREE from 'three';
 import { fixW } from './athlete.js';
+import { BD, KEYS, sizes, shape, mix } from './body.js';
 import WD from '../../assets/ward.json';
 const dec = (s, T) => {
   const b = atob(s),
@@ -28,7 +29,7 @@ export const DEF = {
   age: '1',
   skin: 's2',
   body: 'fit',
-  h: 174,
+  h: 170,
   face: 'oval',
   hair: 'short2',
   hc: '#17110e',
@@ -108,17 +109,8 @@ export const TABS = [
           ['f', 'Nữ'],
         ],
       ],
-      [
-        'body',
-        'Vóc dáng',
-        [
-          ['slim', 'Gầy'],
-          ['fit', 'Cân đối'],
-          ['muscle', 'Cơ bắp'],
-          ['plump', 'Đậm người'],
-        ],
-      ],
-      ['h', 'Chiều cao', 'range', 150, 192, 1, ' cm'],
+      ['body', 'Kiểu cơ thể', (o) => Object.entries(BD[o.g].types).map(([k, t]) => [k, t.name])],
+      ['h', 'Chiều cao', 'range', 145, 195, 1, ' cm'],
       [
         'age',
         'Tuổi',
@@ -131,6 +123,7 @@ export const TABS = [
       ['skin', 'Nước da', 'sw', Object.entries(SKIN).map(([k, v]) => [k, v[2]])],
     ],
   ],
+  ['Số đo', KEYS.map((k) => ['m_' + k, BD.keys[k].name, 'cm', BD.keys[k].min, BD.keys[k].max, 0.5, ' cm'])],
   [
     'Mặt và tóc',
     [
@@ -251,7 +244,9 @@ export const TABS = [
         'shoe',
         'Giày dép',
         [
-          ['run', 'Giày chạy'],
+          ['run', 'Giày phổ thông'],
+          ['tempo', 'Giày tập nhẹ'],
+          ['race', 'Giày đua'],
           ['sneak', 'Sneaker'],
           ['high', 'Cổ cao'],
           ['dress', 'Giày da'],
@@ -375,8 +370,9 @@ export const PRE = {
   'Chạy bộ nam': { ...DEF },
   'Chạy bộ nữ': {
     ...DEF,
+    h: 158,
+    body: 'run',
     g: 'f',
-    h: 164,
     face: 'vline',
     hair: 'pony',
     brow: 'b2',
@@ -396,6 +392,8 @@ export const PRE = {
   },
   'Cua-rơ': {
     ...DEF,
+    h: 170,
+    body: 'cyc',
     top: 'jersey',
     tc: '#c8202a',
     tc2: '#17181b',
@@ -406,12 +404,12 @@ export const PRE = {
     shc: '#f4f4f0',
     glove: 1,
     face: 'sharp',
-    body: 'slim',
     bib: 0,
   },
   'Chạy đường dài': {
     ...DEF,
-    body: 'slim',
+    h: 168,
+    body: 'run',
     skin: 's3',
     top: 'singlet',
     tc: '#2f8fd6',
@@ -445,8 +443,9 @@ export const PRE = {
   },
   'Dạo phố nữ': {
     ...DEF,
+    h: 157,
+    body: 'fit',
     g: 'f',
-    h: 162,
     face: 'oval',
     hair: 'long',
     hc: '#33211a',
@@ -469,10 +468,10 @@ export const PRE = {
   },
   'Bà đi chợ': {
     ...DEF,
-    g: 'f',
-    h: 155,
-    age: '3',
+    h: 152,
     body: 'plump',
+    g: 'f',
+    age: '3',
     face: 'round',
     hair: 'bun',
     hc: '#b9b6b0',
@@ -512,8 +511,8 @@ export const PRE = {
   },
   'Phòng gym': {
     ...DEF,
+    h: 174,
     body: 'muscle',
-    h: 180,
     face: 'square',
     hair: 'short4',
     top: 'none',
@@ -556,7 +555,10 @@ export const rand = () => {
       else if (t === 'sw') o[k] = pick(r[3])[0];
       else if (t === 'col') o[k] = pick(r[3]);
       else if (t === 'tog') o[k] = Math.random() < 0.5 ? 1 : 0;
-      else if (k === 'h') o.h = 155 + ((Math.random() * 30) | 0);
+      else if (k === 'h') {
+        const B = BD[o.g];
+        o.h = Math.round(B.avg + (Math.random() + Math.random() + Math.random() - 1.5) * 2 * B.sd);
+      }
     }
   if (Math.random() < 0.6) o.neck = 'none';
   if (o.hc[1] > '8' && Math.random() < 0.7) o.hc = '#17110e';
@@ -572,6 +574,8 @@ export const fix = (o) => {
   if (o.g === 'm' && /bra|dam/.test(o.top)) o.top = 'singlet';
   if (o.g === 'm' && o.bot === 'quanngan') o.bot = 'shorts';
   if (!SKIN[o.skin]) o.skin = 's2';
+  if (!BD[o.g].types[o.body]) o.body = 'fit';
+  o.h = Math.min(195, Math.max(145, +o.h || 170));
   return o;
 };
 const ims = new Map(),
@@ -596,9 +600,51 @@ const AW = 2048,
   RB = [1024, 512, 512, 512];
 const TK = { none: 0, singlet: 1, tee: 2, long: 3, bra: 4, jersey: 5 },
   BK = { shorts: 1, half: 2, tight: 3 };
+const MO = (k) => [D(WD.mo[k], 0, Uint16Array), D(WD.mo[k], 1, Int16Array)];
+// Mí mắt: đỉnh -> độ dời khi nhắm
+const lids = () =>
+  (D.ld ??= (() => {
+    const I = D(WD.blink, 0, Uint16Array),
+      B = D(WD.blink, 1, Int16Array);
+    return new Map([...I].map((v, k) => [v, [B[k * 3] / 20000, B[k * 3 + 1] / 20000, B[k * 3 + 2] / 20000]]));
+  })());
+// Bộ thước đo trên lưới gốc
+const rulers = () =>
+  (D.rl ??= (() => {
+    const bv = D(WD, 'bv', Uint16Array),
+      use = [...new Set(bv)],
+      B = Object.fromEntries(WD.bones.map((b) => [b[0], b[2]]));
+    return {
+      body: bv,
+      tri: Object.fromEntries(Object.keys(WD.ptri).map((k) => [k, D(WD.ptri, k, Uint16Array)])),
+      joint: (v, n) => {
+        const m = [0, 0, 0];
+        for (const i of B[n]) for (let c = 0; c < 3; c++) m[c] += v[i * 3 + c] / B[n].length;
+        return m;
+      },
+      span: (v) => {
+        let a = 1e9,
+          b = -1e9;
+        for (const i of use) {
+          const y = v[i * 3 + 1];
+          if (y < a) a = y;
+          if (y > b) b = y;
+        }
+        return [a, b];
+      },
+    };
+  })());
 export async function build(o0) {
   const o = fix(o0),
-    v = Float32Array.from(D(WD.body, o.g + '_' + o.body, Int16Array), (x) => x / 3000);
+    v = new Float32Array(NV * 3),
+    ty = BD[o.g].types[o.body];
+  for (const k in ty.from) {
+    const b = D(WD.body, o.g + '_' + k, Int16Array),
+      w = ty.from[k] / 3000;
+    for (let i = 0; i < v.length; i++) v[i] += b[i] * w;
+  }
+  for (const k in ty.add ?? {}) mix(v, MO(k), ty.add[k]);
+  const fig = shape(v, rulers(), Object.fromEntries(KEYS.map((k) => [k, MO(k)])), sizes(o), o.h);
   {
     const [i, d] = WD.face[o.face],
       ii = D(WD.face[o.face], 0, Uint16Array),
@@ -689,6 +735,7 @@ export async function build(o0) {
     SI = [],
     SW = [],
     aR = [],
+    aB = [],
     idx = [];
   const put = (Q, tri, tu, U, rect, part, I, W, o2 = {}) => {
     const n = Q.length / 3,
@@ -737,6 +784,8 @@ export async function build(o0) {
           mp.set(key, j);
           const l = Math.hypot(N[a * 3], N[a * 3 + 1], N[a * 3 + 2]) || 1;
           pos.push(Q[a * 3], Q[a * 3 + 1], Q[a * 3 + 2]);
+          const bl = o2.blink?.get(a);
+          aB.push(bl ? bl[0] * sc : 0, bl ? bl[1] * sc : 0, bl ? bl[2] * sc : 0);
           nrm.push(N[a * 3] / l, N[a * 3 + 1] / l, N[a * 3 + 2] / l);
           let x = U[t * 2] / 65535,
             y = 1 - U[t * 2 + 1] / 65535,
@@ -863,7 +912,7 @@ export async function build(o0) {
   const foot = /bare|sandal|strap/.test(o.shoe),
     skip = hide.slice();
   if (!foot) for (let i = 0; i < NV; i++) if (P[i * 3 + 1] < (0.078 * H) / 1.75) skip[i] = 1;
-  put(P, bv, bu, buv, FULL, 0, si, sw, { skip, skin: true });
+  put(P, bv, bu, buv, FULL, 0, si, sw, { skip, skin: true, blink: lids() });
   for (const [p, Q, isT] of G) {
     const [I, W] = wts(p);
     put(Q, D(p, 'v', Uint16Array), D(p, 't', Uint16Array), D(p, 'u', Uint16Array), isT ? RT : RB, p.tint ? 1 : 5, I, W);
@@ -902,6 +951,7 @@ export async function build(o0) {
   at('skinIndex', new Uint8Array(SI), 4);
   at('skinWeight', fixW(new Uint8Array(SW)), 4, true);
   at('aR', new Float32Array(aR), 4);
+  at('aB', new Float32Array(aB), 3);
   q.setIndex(idx);
   // điểm thân người để đo khi gắn mũ, khăn, ba lô
   const used = new Uint8Array(NV);
@@ -937,6 +987,7 @@ export async function build(o0) {
   ad(P, bv);
   for (const [p, Q, isT] of G) if (isT) ad(Q, D(p, 'v', Uint16Array));
   return {
+    fig,
     hem,
     tri: new Float32Array(tri),
     bones,

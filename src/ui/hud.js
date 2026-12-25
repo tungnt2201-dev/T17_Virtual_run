@@ -54,6 +54,13 @@ export function mini() {
   base = c;
 }
 
+let th = '';
+export function thumb() {
+  if (th || !base) return th;
+  const [c, g] = X.cv(360, 180);
+  g.drawImage(base, 220, 320, 980, 490, 0, 0, 360, 180);
+  return (th = c.toDataURL('image/jpeg', 0.85));
+}
 state.hT = 0;
 export function hud() {
   state.edge.draw(base, pos, state.heading, state.mode, Math.abs(state.speed), sig, blinkOn);

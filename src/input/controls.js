@@ -8,6 +8,7 @@ import { career } from '../game/career.js';
 import { FLY } from '../game/camera.js';
 import { wd, closeWd } from '../ui/wardrobe.js';
 import { ui, act } from '../ui/menu.js';
+import { homeBack } from '../ui/home.js';
 
 const km = {
   ArrowUp: 'up',
@@ -34,7 +35,10 @@ $('vol').addEventListener('input', (e) => {
   ui();
 });
 addEventListener('keydown', (e) => {
+  if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if (state.paused) return e.code === 'Escape' && homeBack();
   if (wd) {
+    if (wd.home) return e.code === 'Escape' && homeBack();
     if (e.code === 'Escape' || e.code === 'KeyC') closeWd();
     return;
   }
@@ -129,7 +133,7 @@ document.querySelectorAll('[data-a]').forEach((b) =>
     joy.style.display = 'none';
   };
   el.addEventListener('pointerdown', (e) => {
-    if (wd) return;
+    if (wd || state.paused) return;
     $('sheet').classList.remove('open');
     $('day').classList.remove('open');
     P.set(e.pointerId, { x: e.clientX, y: e.clientY, t: e.timeStamp, m: 0 });

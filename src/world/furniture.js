@@ -12,6 +12,7 @@ import { water } from './water.js';
 import { obst } from '../game/physics.js';
 import { taps } from '../game/rest.js';
 import { makeLights, stl } from './effects.js';
+import { makeKiosks } from '../shop/kiosks.js';
 
 export let jets;
 let jetN = 0;
@@ -145,6 +146,7 @@ export function furniture() {
     stl.push([x + Math.cos(r) * 2.3, z - Math.sin(r) * 2.3, r]);
     obst(x, z, 0.16);
   }
+  makeKiosks();
   makeLights(state.LMP);
   makeFence();
   // cổng

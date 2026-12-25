@@ -25,7 +25,7 @@ with sync_playwright() as p:
     pg.evaluate("document.querySelector('[data-a=menu]').click()");pg.wait_for_timeout(200);pg.evaluate("APP.go(1/30,2)");pg.screenshot(path='menu.jpg',type='jpeg',quality=85)
     ok('Quay lại đóng bảng tùy chọn',pg.evaluate("[APP.back(),document.querySelector('#sheet').classList.contains('open')]")==['sheet',False])
     pg.evaluate("APP.openWd()");ok('Quay lại đóng phòng thay đồ',pg.evaluate("[APP.back(),!!APP.wd]")==['wardrobe',False])
-    ok('Quay lại hai lần để thoát',pg.evaluate("[APP.back(),APP.back()]")==['ask','exit'])
+    ok('Quay lại: về màn hình chủ, hai lần nữa thì thoát',pg.evaluate("[APP.back(),APP.back(),APP.back()]")==['main','ask','exit']);pg.evaluate("APP.closeWd()")
     pg.evaluate("document.querySelector('[data-a=fps]').click();document.querySelector('[data-a=tod]').click()")
     ok('ẩn FPS',not pg.is_visible('#fps'))
     pg.reload();wait();ok('mở lại vẫn nhớ',pg.evaluate("[document.querySelector('#fps').hidden,document.querySelector('#tod').textContent]")==[True,'Buổi tối'])

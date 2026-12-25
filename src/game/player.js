@@ -5,6 +5,7 @@ import { Athlete } from '../character/athlete.js';
 import { state } from '../state.js';
 import { save } from '../storage/index.js';
 import { motion } from '../input/motion.js';
+import { kioskStep } from '../shop/kiosks.js';
 import { career, live, topSpeed, frame, EASY, TIME } from './career.js';
 import { SENS, holdSteer, smoothSteer, yawRate } from '../input/steer.js';
 import { $, PI, NU, U, TOD } from '../world/core.js';
@@ -213,6 +214,7 @@ export function step(dt) {
   collide(dt);
   dist += m;
   const k = L && !ext ? TIME : 1;
+  kioskStep(dt, pos);
   if (L) frame(dt, m, v, ext ? topSpeed(full, B) : max, B, !B && !!state.pace, k);
   state.wheel += state.speed * dt;
   time += v > 0.3 ? dt : 0;
@@ -255,6 +257,8 @@ export function blink(dt) {
 }
 
 export function rider(dt) {
+  state.me.life(U.t.value);
+  state.myCyc.life(U.t.value);
   {
     const n = TOD[state.tod].nt || 0,
       sh = Math.sin(state.heading),

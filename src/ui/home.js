@@ -1,4 +1,5 @@
-// Màn hình Nhà (dùng chung bàn xoay với phòng thay đồ) và thanh trạng thái khi ở ngoài.
+// Màn hình chủ, Nhà, chọn nơi chạy, cửa hàng (dùng chung bàn xoay với phòng thay đồ) và thanh trạng thái khi ở ngoài.
+import { Clipboard } from '@capacitor/clipboard';
 import * as R from '../game/rules.js';
 import * as coach from '../coach/coach.js';
 import { state } from '../state.js';
@@ -6,15 +7,26 @@ import { save } from '../storage/index.js';
 import { $ } from '../world/core.js';
 import { on } from '../game/events.js';
 import { career, live, store, create, goOut, goIn, act as doAct, eat, sleep } from '../game/career.js';
-import { reset } from '../game/player.js';
+import { reset, pos, keys } from '../game/player.js';
 import { air } from '../game/physics.js';
-import { wd, openWd, closeWd, showHome, showWear } from './wardrobe.js';
-import { act, note, ui } from './menu.js';
+import { wd, openWd, closeWd, showHome, showWear, wdSet, wdUI } from './wardrobe.js';
+import { act, note, ui, tip } from './menu.js';
+import { TABS, fix } from '../character/wear.js';
+import { dressMe } from '../character/athletes.js';
+import { S as SHOP } from '../shop/shop.js';
+import { KIOSKS, jobWay } from '../shop/kiosks.js';
+import { SHOPS, SHOPDO, shopView, xu } from './shop.js';
+import { openPhone, phoneOpen } from './phone.js';
+import { thumb } from './hud.js';
+import MAPS from '../../data/maps.json' with { type: 'json' };
 
 const { km } = R;
+export const homeOpen = () => !!(wd?.home || kiosk);
 const opt = { goal: 5, per: 4, voice: 0 };
 let tab = 0,
-  view = 'day', // day | setup | report
+  view = 'main', // main | map | shop | day | setup | report
+  shopTab = 'food',
+  kiosk = '', // đang đứng ở ki-ốt nào; khi đó bảng nằm trên cảnh công viên
   by = null, // cách ra ngoài: run | bike
   ask = ''; // việc đang chờ xác nhận
 
@@ -35,7 +47,7 @@ const questRow = (g, q) => {
 function dayView(g) {
   const s = coach.session(g),
     acts = Object.entries(R.B.acts).filter(([k]) => k !== 'work' && R.canDo(g, k)),
-    bag = Object.entries(R.B.bag).filter(([k]) => g.bag[k] > 0);
+    bag = Object.entries(SHOP.food).filter(([k]) => g.bag[k] > 0);
   by ??= s.type === 'bike' ? 'bike' : 'run';
   return (
     bar('Năng lượng', g.energy, R.energyMax(g), low(g.energy)) +
@@ -103,7 +115,7 @@ function reportView(g) {
     s = r.season;
   const up = Object.entries(r.gain).filter(([, v]) => v >= 0.05);
   return (
-    `<div class="cd"><small>Ngày ${r.day}</small><b>${'★'.repeat(r.review.stars)}${'☆'.repeat(3 - r.review.stars)} ${[a.run && `Chạy ${km(a.run)} km`, a.bike && `Đạp ${km(a.bike)} km`, a.walk && `Đi bộ ${km(a.walk)} km`].filter(Boolean).join(', ') || 'Ngày nghỉ'}</b><p>+${a.xp} XP · xong ${a.q}/3 nhiệm vụ${r.late ? ' · ngủ muộn' : ''}</p></div>` +
+    `<div class="cd"><small>Ngày ${r.day}</small><b>${'★'.repeat(r.review.stars)}${'☆'.repeat(3 - r.review.stars)} ${[a.run && `Chạy ${km(a.run)} km`, a.bike && `Đạp ${km(a.bike)} km`, a.walk && `Đi bộ ${km(a.walk)} km`].filter(Boolean).join(', ') || 'Ngày nghỉ'}</b><p>+${a.xp} XP · +${a.xu ?? 0} xu · xong ${a.q}/3 nhiệm vụ${r.late ? ' · ngủ muộn' : ''}</p></div>` +
     (r.rankUp ? `<div class="cd up"><small>Lên hạng</small><b>${r.rankUp}</b></div>` : '') +
     `<div class="cd"><small>Huấn luyện viên</small><p><b>Tốt:</b> ${r.review.good}</p><p><b>Cần sửa:</b> ${r.review.fix}</p></div>` +
     (up.length
@@ -117,55 +129,193 @@ function reportView(g) {
 }
 
 export function draw() {
-  if (!wd?.home) return;
-  const g = career.g,
+  if (!homeOpen()) return;
+  const g = career.on ? career.g : null,
     el = $('hb'),
     y = el.scrollTop;
-  if (!g) view = 'setup';
-  $('ht').hidden = view !== 'day';
-  $('ht').innerHTML = ['Hôm nay', 'Hồ sơ', 'Huấn luyện']
-    .map((t, i) => `<button data-h="tab:${i}" aria-pressed="${i === tab}">${t}</button>`)
-    .join('');
+  if (!g && !/main|map|setup/.test(view)) view = 'main';
+  $('ht').hidden = !(view === 'day' || (view === 'shop' && !kiosk));
+  $('ht').innerHTML =
+    view === 'shop'
+      ? SHOPS.map(([k, t]) => `<button data-h="shop:${k}" aria-pressed="${k === shopTab}">${t}</button>`).join('')
+      : ['Hôm nay', 'Hồ sơ', 'Huấn luyện']
+          .map((t, i) => `<button data-h="tab:${i}" aria-pressed="${i === tab}">${t}</button>`)
+          .join('');
+  document.body.classList.toggle('main', view === 'main');
+  if (wd) wd.main = view === 'main';
   $('hh').innerHTML =
-    view === 'setup'
-      ? '<b>Nhân vật mới</b>'
-      : view === 'report'
-        ? '<b>Tổng kết ngày</b>'
-        : `<b>Ngày ${g.day} · ${R.clock(g.min)}</b><span>Cấp ${g.level} ${R.LV.ranks[g.rank].name}</span><i title="${Math.floor(g.xp)}/${R.xpNeed(g.level)} XP"><b style="width:${(100 * g.xp) / R.xpNeed(g.level)}%"></b></i>`;
+    view === 'main'
+      ? g
+        ? `<b>Ngày ${g.day} · ${R.clock(g.min)}</b><span>${xu(g.xu)}</span><i title="Năng lượng"><b class="${low(g.energy)}" style="width:${(100 * g.energy) / R.energyMax(g)}%"></b></i><p>Cấp ${g.level} ${R.LV.ranks[g.rank].name} · năng lượng ${Math.round(g.energy)}/${R.energyMax(g)}</p>`
+        : `<b>${career.on ? 'Chào bạn' : 'Chơi tự do'}</b><p>${career.on ? 'Tạo nhân vật để bắt đầu từ con số 0.' : 'Không tính năng lượng, xu và nhiệm vụ. Mọi đồ đều dùng được.'}</p>`
+      : view === 'map'
+        ? `${BACK}<b>Chọn nơi chạy</b>`
+        : view === 'shop'
+          ? `${kiosk ? '' : BACK}<b>${kiosk ? KIOSKS.find((k) => k.id === kiosk).place : 'Cửa hàng'}</b><span>${xu(g.xu)}</span>`
+          : view === 'setup'
+            ? `${BACK}<b>Nhân vật mới</b>`
+            : view === 'report'
+              ? '<b>Tổng kết ngày</b>'
+              : `${BACK}<b>Ngày ${g.day} · ${R.clock(g.min)}</b><span>Cấp ${g.level} · ${xu(g.xu)}</span><i title="${Math.floor(g.xp)}/${R.xpNeed(g.level)} XP"><b style="width:${(100 * g.xp) / R.xpNeed(g.level)}%"></b></i>`;
   el.innerHTML =
-    view === 'setup' ? setupView() : view === 'report' ? reportView(g) : [dayView, profileView, coachView][tab](g);
+    view === 'main'
+      ? mainView(g)
+      : view === 'map'
+        ? mapView(g)
+        : view === 'shop'
+          ? shopView(g, shopTab, kiosk)
+          : view === 'setup'
+            ? setupView()
+            : view === 'report'
+              ? reportView(g)
+              : [dayView, profileView, coachView][tab](g);
   el.scrollTop = y;
   $('hf').innerHTML =
-    view === 'setup'
-      ? '<button class="go2" data-h="start">Bắt đầu</button>'
-      : view === 'report'
-        ? `<button class="go2" data-h="wake">Sang ngày ${g.day}</button>`
-        : `<button data-h="wear">Thay đồ</button>${R.canSleep(g) ? `<button data-h="sleep">Ngủ${g.min >= R.B.lateFrom ? ' (muộn)' : ''}</button>` : '<button data-h="act:work">Đi làm, ăn trưa</button>'}<button class="go2" data-h="out">Ra ngoài</button>`;
+    view === 'main'
+      ? `<button class="go2 big" data-h="${g || !career.on ? 'go' : 'make'}">${g || !career.on ? 'Ra đường chạy' : 'Tạo nhân vật'}</button>`
+      : view === 'map'
+        ? '<button class="go2" data-h="go">Ra công viên Cầu Giấy</button>'
+        : view === 'shop'
+          ? kiosk
+            ? '<button class="go2" data-h="leave">Ra tiếp</button>'
+            : '<button data-h="try">Thử đồ</button><button data-h="view:day">Về Nhà</button>'
+          : view === 'setup'
+            ? '<button class="go2" data-h="start">Bắt đầu</button>'
+            : view === 'report'
+              ? `<button class="go2" data-h="wake">Sang ngày ${g.day}</button>`
+              : `<button data-h="wear">Thay đồ</button>${R.canSleep(g) ? `<button data-h="sleep">Ngủ${g.min >= R.B.lateFrom ? ' (muộn)' : ''}</button>` : '<button data-h="act:work">Đi làm, ăn trưa</button>'}<button class="go2" data-h="out">Ra ngoài</button>`;
 }
 const top = () => {
   $('hb').scrollTop = 0;
   if (wd) wd.go = Math.round(wd.an / (2 * Math.PI)) * 2 * Math.PI + 0.35; // quay mặt ra trước
 };
 
-export function openHome() {
-  if (wd) return;
+const BACK = '<button class="bk" data-h="view:main" aria-label="Về màn hình chủ">‹</button>';
+const TILE = {
+  home: '<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>',
+  shop: '<path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/>',
+  phone: '<path d="M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2"/>',
+  wear: '<path d="m8 4-5 3 2 4 2-1v10h10V10l2 1 2-4-5-3a4 4 0 0 1-8 0z"/>',
+  me: '<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/>',
+  set: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.500v5M9 14.500v5"/>',
+  play: '<path d="M5 19V5l14 7z"/>',
+};
+const tile = (k, name, h, badge) =>
+  `<button data-h="${h}"><svg viewBox="0 0 24 24" aria-hidden="true">${TILE[k]}</svg>${name}${badge ? `<em>${badge}</em>` : ''}</button>`;
+function mainView(g) {
+  const m = MAPS.find((x) => x.id === save.get('map', 'caugiay')) ?? MAPS[0];
+  const T = g
+    ? [
+        tile('home', 'Nhà', 'view:day', g.report ? '!' : ''),
+        tile('shop', 'Cửa hàng', 'shop:' + shopTab),
+        tile('phone', 'Điện thoại', 'phone', g.unread || ''),
+        tile('wear', 'Thay đồ', 'wear'),
+        tile('me', 'Hồ sơ', 'prof'),
+        tile('set', 'Cài đặt', 'set'),
+      ]
+    : [
+        tile('wear', 'Thay đồ', 'wear'),
+        tile('set', 'Cài đặt', 'set'),
+        career.on ? tile('play', 'Chơi tự do', 'free') : tile('me', 'Nhập vai', 'career'),
+      ];
+  return (
+    `<button class="mp" data-h="view:map"><img alt="" src="${thumb()}"><small>Nơi chạy, chạm để đổi</small><b>${m.name}</b><small>${m.text}</small></button>` +
+    `<div class="tl">${T.join('')}</div>`
+  );
+}
+function mapView(g) {
+  return [...MAPS]
+    .sort((a, b) => a.level - b.level)
+    .map((m) =>
+      m.ready
+        ? `<button class="mp on" data-h="view:main"><img alt="" src="${thumb()}"><small>${m.kind}</small><b>${m.name}</b><small>${m.text}</small></button>`
+        : `<div class="mp off"><small>${m.kind} · dự kiến mở ở cấp ${m.level}</small><b>${m.name}</b><small>${m.text}</small><em>Đang làm</em></div>`,
+    )
+    .join('');
+}
+
+// Ở ki-ốt trong công viên: bảng mua hàng hiện trên cảnh, trò chơi tạm dừng
+export function openKiosk(id) {
+  if (wd || kiosk || air || !career.on || !career.g) return note('Tiệm chỉ bán khi chơi kiểu Nhập vai', 2600);
+  kiosk = id;
+  shopTab = id;
+  view = 'shop';
+  for (const k in keys) keys[k] = false;
+  state.speed = state.vS = 0;
+  state.auto = 0;
+  state.paused = true;
+  $('sheet').classList.remove('open');
+  $('day').classList.remove('open');
+  document.body.classList.add('wd', 'home', 'kio');
+  draw();
+  $('hb').scrollTop = 0;
+}
+export function leaveKiosk() {
+  if (!kiosk) return;
+  kiosk = '';
+  state.paused = false;
+  document.body.classList.remove('wd', 'home', 'kio');
+  ui();
+  status();
+}
+// Mở phòng thay đồ và mặc thử luôn một món
+function tryOn(v) {
+  const [slot, val] = (v ?? '').split('=');
+  if (kiosk) {
+    leaveKiosk();
+    openWd();
+  } else showWear();
+  if (!wd) return;
+  if (slot) {
+    wd.tab = Math.max(
+      0,
+      TABS.findIndex(([, rows]) => rows.some((r) => r[0] === slot)),
+    );
+    wdSet(slot, val === '1' ? 1 : val);
+  } else wd.tab = TABS.findIndex(([n]) => /^Áo/.test(n));
+  wdUI();
+}
+const wearEq = () => {
+  state.look = fix({ ...state.look, ...career.g.eq });
+  return dressMe();
+};
+
+export const openMain = () => openHome('main');
+export function openHome(to = 'day') {
   if (air) return;
+  if (kiosk) leaveKiosk();
+  if (wd) {
+    if (wd.home && !career.out) go(to);
+    return;
+  }
   $('sheet').classList.remove('open');
   $('day').classList.remove('open');
   if (career.out) goIn();
   reset();
-  view = !career.g ? 'setup' : career.g.report ? 'report' : 'day';
-  tab = 0;
   by = null;
-  ask = '';
   openWd(true);
+  go(to);
+}
+const go = (to) => {
+  view = to === 'day' ? (!career.g ? 'setup' : career.g.report ? 'report' : 'day') : to;
+  tab = 0;
+  ask = '';
+  $('sheet').classList.remove('open');
   draw();
   top();
-}
+};
 function out() {
+  if (!career.on) {
+    if (state.edge.d === 0) reset();
+    closeWd();
+    ui();
+    return tip();
+  }
   const g = career.g;
+  if (!g) return go('setup');
+  if (g.report) return go('report');
   if (g.min >= 1410) return note('Khuya quá rồi, ngủ thôi', 2600);
-  wd.b.m = by;
+  wd.b.m = by ?? 'run';
   wd.b.p = 0;
   wd.b.tod = R.todOf(g.min);
   closeWd();
@@ -183,7 +333,7 @@ function setFree() {
   career.on = false;
   save.set('career', false);
   store();
-  closeWd();
+  view = 'main';
   status();
   ui();
 }
@@ -192,11 +342,28 @@ const DO = {
   tab: (v) => ((tab = +v), (ask = ''), top()),
   by: (v) => (by = v),
   act: (v) => doAct(v) && note(R.B.acts[v].name + ' xong', 1800),
-  eat: (v) => eat(v) && note('Đã dùng ' + R.B.bag[v].name.toLowerCase(), 1800),
+  eat: (v) => eat(v) && note('Đã dùng ' + SHOP.food[v].name.toLowerCase(), 1800),
   goal: (v) => set('goal', +v),
   per: (v) => set('per', +v),
   voice: (v) => set('voice', +v),
-  start: () => (create(opt), (view = 'day'), top()),
+  start: () => {
+    create(opt);
+    wearEq();
+    view = 'day';
+    top();
+  },
+  view: go,
+  go: out,
+  make: () => go('setup'),
+  prof: () => (go('day'), view === 'day' && (tab = 1)),
+  shop: (v) => ((shopTab = v), (view = 'shop'), top()),
+  phone: openPhone,
+  set: () => $('sheet').classList.toggle('open'),
+  career: () => act.career(),
+  leave: leaveKiosk,
+  try: tryOn,
+  ...SHOPDO,
+  job: () => SHOPDO.job(kiosk) && leaveKiosk(),
   wake: () => ((career.g.report = null), store(), (view = 'day'), (by = null), top()),
   sleep: () => {
     const r = sleep();
@@ -209,7 +376,7 @@ const DO = {
   free: setFree,
   new: () => (ask = 'new'),
   no: () => (ask = ''),
-  new2: () => ((career.g = null), save.setGame(null), (ask = ''), (tab = 0), (view = 'setup'), top()),
+  new2: () => ((career.g = null), save.setGame(null), (ask = ''), (tab = 0), (view = 'main'), top()),
   paste: () => (ask = 'paste'),
   paste2: () => {
     try {
@@ -227,7 +394,7 @@ const DO = {
   copy: () => {
     store();
     const t = save.exportText();
-    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(
+    Clipboard.write({ string: t }).then(
       () => note('Đã sao chép. Dán vào ghi chú để giữ lại', 3200),
       () => note('Máy không cho sao chép', 2600),
     );
@@ -245,7 +412,7 @@ function set(k, v) {
 }
 $('hm').addEventListener('click', (e) => {
   const b = e.target.closest('[data-h]');
-  if (!b || !wd?.home) return;
+  if (!b || !homeOpen()) return;
   const [k, v] = b.dataset.h.split(':');
   DO[k](v);
   draw();
@@ -269,21 +436,27 @@ function status() {
       ? `Nhanh ${km(g.today.fastKm)}/${km(q.fast)} km`
       : q &&
         `${q.id === 'coach' ? coach.session(g).name : q.text.replace(/ [\d,]+.*/, '')} ${km(R.progress(g, q), whole ? 0 : 1)}/${km(q.n, whole ? 0 : 1)}`;
-  $('qt').textContent = need || 'Xong hết nhiệm vụ';
+  const J = jobWay(pos, state.heading);
+  if (J)
+    $('qt').innerHTML =
+      `Giao hàng ${Math.round(J.m)} m · ${J.left > 0 ? Math.ceil(J.left) + ' giây' : 'trễ'} <u style="transform:rotate(${J.a.toFixed(2)}rad)">↑</u>`;
+  else $('qt').textContent = need || 'Xong hết nhiệm vụ';
   if ($('day').classList.contains('open')) dayBox();
 }
 function dayBox() {
   const g = career.g;
   $('day').innerHTML =
-    `<p>${R.clock(g.min)} · Cấp ${g.level} · ${Math.floor(g.xp)}/${R.xpNeed(g.level)} XP</p>` +
+    `<p>${R.clock(g.min)} · Cấp ${g.level} · ${xu(g.xu)}</p>` +
     bar('No', g.food, 100, low(g.food)) +
     bar('Nước', g.water, 100, low(g.water)) +
     bar('Mỏi cơ', g.sore, 100, g.sore > 80 ? 'bad' : 'sr') +
     g.quests.map((q) => questRow(g, q)).join('') +
-    `<div class="ch gr">${Object.entries(R.B.bag)
+    `<div class="ch gr">${Object.entries(SHOP.food)
       .filter(([k]) => g.bag[k] > 0)
       .map(([k, a]) => `<button data-o="eat:${k}">${a.name} (${g.bag[k]})</button>`)
-      .join('')}<button class="go2" data-o="home">Về nhà</button></div>`;
+      .join(
+        '',
+      )}<button data-o="phone">Điện thoại${g.unread ? ` (${g.unread})` : ''}</button><button data-o="main">Màn hình chủ</button><button class="go2" data-o="home">Về nhà</button></div>`;
 }
 $('stt').addEventListener('click', () => {
   $('sheet').classList.remove('open');
@@ -294,7 +467,9 @@ $('day').addEventListener('click', (e) => {
   const o = e.target.closest('[data-o]')?.dataset.o;
   if (!o) return;
   if (o === 'home') openHome();
-  else if (eat(o.slice(4))) note('Đã dùng ' + R.B.bag[o.slice(4)].name.toLowerCase(), 2000);
+  else if (o === 'main') openMain();
+  else if (o === 'phone') openPhone();
+  else if (eat(o.slice(4))) note('Đã dùng ' + SHOP.food[o.slice(4)].name.toLowerCase(), 2000);
 });
 on('status', status);
 on('note', ({ text, ms }) => note(text, ms));
@@ -302,15 +477,23 @@ on('wearDone', () => {
   showHome();
   draw();
 });
+on('shop', openKiosk);
+on('phone', () => draw());
+act.main = () => openMain();
+act.phone = () => openPhone();
+act.shut = () => {};
 act.career = () => {
-  if (career.on) {
-    if (career.out) goIn();
-    career.on = false;
-    save.set('career', false);
-    status();
-  } else {
-    career.on = true;
-    save.set('career', true);
-    openHome();
-  }
+  if (career.out) goIn();
+  career.on = !career.on;
+  save.set('career', career.on);
+  if (career.on && career.g) wearEq();
+  status();
+  $('sheet').classList.remove('open');
+  if (wd?.home) go('main');
+  else openMain();
+};
+export const homeBack = () => {
+  if (kiosk) return (leaveKiosk(), true);
+  if (!wd?.home || view === 'main' || view === 'report') return false;
+  return (go('main'), draw(), true);
 };

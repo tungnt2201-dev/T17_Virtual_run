@@ -46,11 +46,13 @@ export function showUse() {
         ? 'Đứng dậy'
         : ''
       : spot
-        ? spot.k === 'sit'
-          ? 'Ngồi nghỉ'
-          : spot.k === 'climb'
-            ? 'Trèo qua'
-            : 'Uống nước'
+        ? spot.k === 'shop'
+          ? spot.q.label
+          : spot.k === 'sit'
+            ? 'Ngồi nghỉ'
+            : spot.k === 'climb'
+              ? 'Trèo qua'
+              : 'Uống nước'
         : '';
   if (el.dataset.t !== k) {
     el.dataset.t = k;

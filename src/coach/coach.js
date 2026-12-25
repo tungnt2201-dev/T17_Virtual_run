@@ -9,7 +9,7 @@ export const isTaper = (week) => week % C.seasonWeeks === C.seasonWeeks - 1;
 
 // Bài của ngày: loại, số km, phần chạy nhanh
 export function session(g, day = g.day) {
-  const type = C.weeks[g.plan.per][(day - 1) % 7],
+  const type = g.off === day ? 'rest' : C.weeks[g.plan.per][(day - 1) % 7],
     s = C.sessions[type];
   const runs = C.weeks[g.plan.per].filter((t) => C.share[t]);
   const sum = runs.reduce((a, t) => a + C.share[t], 0);

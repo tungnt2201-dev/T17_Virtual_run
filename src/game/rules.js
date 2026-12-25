@@ -4,8 +4,10 @@ import B from '../../data/balance.json' with { type: 'json' };
 import LV from '../../data/levels.json' with { type: 'json' };
 import Q from '../../data/quests.json' with { type: 'json' };
 import * as coach from '../coach/coach.js';
+import * as shop from '../shop/shop.js';
 
 export { B, LV, Q };
+const FOOD = shop.S.food;
 export const clamp = (x, a = 0, b = 100) => Math.max(a, Math.min(b, x));
 const lerp = (a, b, k) => a + (b - a) * clamp(k, 0, 1);
 
@@ -30,6 +32,8 @@ const today = () => ({
   xp: 0,
   minWater: 100,
   acts: {},
+  xu: 0,
+  jobs: 0,
 });
 
 export function newGame({ goal = 5, per = 4, voice = 0 } = {}) {
@@ -56,11 +60,26 @@ export function newGame({ goal = 5, per = 4, voice = 0 } = {}) {
     log: [],
     report: null,
     lastWeek: null,
+    xu: shop.S.start.xu,
+    own: [],
+    eq: { ...shop.S.start.eq },
+    wear: { shoe: { run: shop.S.start.shoeKm }, tire: shop.S.start.tire, chain: shop.S.start.chain },
+    part: [],
+    house: [],
+    job: null,
+    off: 0, // ngày xin nghỉ gần nhất
+    chat: [],
+    unread: 0,
   };
   g.quests = pickQuests(g);
   return g;
 }
-const bagFull = () => Object.fromEntries(Object.entries(B.bag).map(([k, v]) => [k, v.daily]));
+const bagFull = (g) =>
+  Object.fromEntries(
+    Object.entries(FOOD)
+      .filter(([, v]) => v.daily)
+      .map(([k, v]) => [k, v.daily + (g?.house.includes('fridge') ? 1 : 0)]),
+  );
 
 // Ghép dữ liệu đã lưu với cấu trúc đầy đủ, để bản cũ thiếu trường hoặc số hỏng vẫn chạy
 export function repair(x) {
@@ -80,6 +99,8 @@ export function repair(x) {
   g.today.acts = { ...(x.today?.acts ?? {}) };
   if (!coach.C.goals[g.plan.goal]) g.plan.goal = 5;
   if (!coach.C.weeks[g.plan.per]) g.plan.per = 4;
+  g.wear.shoe = { ...g.wear.shoe, ...(x.wear?.shoe ?? {}) };
+  for (const k in FOOD) if (x.bag?.[k] >= 0) g.bag[k] = x.bag[k];
   if (!g.quests.length) g.quests = pickQuests(g);
   return g;
 }
@@ -114,6 +135,7 @@ export function speedK(g, bike) {
   return (
     (B.speed.floor + (B.speed.span * s) / 100) *
     lerp(0.85, 1, g.energy / B.energy.tired) *
+    shop.effects(g)[bike ? 'bv' : 'v'] *
     (g.water < 20 ? 0.92 : 1) *
     (g.food < 15 ? 0.95 : 1) *
     (0.97 + (0.06 * g.form) / 100)
@@ -140,12 +162,13 @@ export function move(g, { km, v, effort, bike, walk, sec }) {
   }
   t.still = 0;
   const fast = effort >= B.speed.fastFrom,
-    K = costK(g);
+    K = costK(g),
+    F = shop.effects(g);
   if (bike) {
     t.bikeKm += km;
     if (fast) t.bikeFastKm += km;
-    g.energy -= km * (fast ? E.bikeFast : E.bikeEasy) * K;
-    g.sore += km * B.sore.bike;
+    g.energy -= km * (fast ? E.bikeFast : E.bikeEasy) * K * F.be;
+    g.sore += km * B.sore.bike * F.bsore;
   } else if (walk || exhausted(g)) {
     t.walkKm += km;
     g.energy -= km * E.walk;
@@ -155,20 +178,23 @@ export function move(g, { km, v, effort, bike, walk, sec }) {
     t[fast ? 'fastKm' : 'easyKm'] += km;
     t.cont += km;
     if (t.cont > t.longest) t.longest = t.cont;
-    g.energy -= km * (fast ? E.runFast : E.runEasy) * K;
-    g.sore += km * (fast ? B.sore.runFast : B.sore.runEasy) * (1 - (0.4 * g.stats.endurance) / 100);
+    g.energy -= km * (fast ? E.runFast : E.runEasy) * K * F.e;
+    g.sore += km * (fast ? B.sore.runFast : B.sore.runEasy) * F.sore * (1 - (0.4 * g.stats.endurance) / 100);
   }
   const w = bike ? 'bike' : 'run',
     half = walk && !bike ? 0.4 : 1;
   g.food = clamp(g.food - km * B.food[w] * half);
-  g.water = clamp(g.water - km * B.water[w] * half);
+  g.water = clamp(g.water - km * B.water[w] * half * F.water);
+  shop.useUp(g, km, bike);
+  shop.earn(g, km * shop.S.earn[bike ? 'bikeKm' : walk || exhausted(g) ? 'walkKm' : 'runKm']);
   t.minWater = Math.min(t.minWater, g.water);
   g.energy = Math.max(0, g.energy);
   g.sore = clamp(g.sore);
   // nhịp đều: tốc độ không lệch quá 12%
   if (!t.steadyV || Math.abs(v - t.steadyV) > t.steadyV * 0.12) t.steadyV = v;
   else t.steadyMin += sec / 60;
-  return addXp(g, km * (bike ? B.xp.bike : walk || exhausted(g) ? B.xp.walk : B.xp.run));
+  const night = bike && g.min >= 1080 && g.part.includes('light') ? 1.2 : 1;
+  return addXp(g, km * night * (bike ? B.xp.bike : walk || exhausted(g) ? B.xp.walk : B.xp.run));
 }
 // Thời gian trôi
 export function pass(g, minutes) {
@@ -176,7 +202,7 @@ export function pass(g, minutes) {
   g.food = clamp(g.food - (B.food.hour * minutes) / 60);
   g.water = clamp(g.water - (B.water.hour * minutes) / 60);
 }
-const give = (g, a) => {
+export const give = (g, a) => {
   g.energy = clamp(g.energy + (a.energy ?? 0), 0, energyMax(g));
   g.food = clamp(Math.max(g.food + (a.food ?? 0), a.foodTo ?? 0));
   g.water = clamp(Math.max(g.water + (a.water ?? 0), a.waterTo ?? 0));
@@ -191,9 +217,9 @@ export function event(g, name) {
   else if (name === 'sit' && t.sits < B.sit.perDay) (t.sits++, give(g, B.sit));
 }
 export function eat(g, item) {
-  if (!B.bag[item] || !(g.bag[item] > 0)) return false;
+  if (!FOOD[item] || !(g.bag[item] > 0)) return false;
   g.bag[item]--;
-  give(g, B.bag[item]);
+  give(g, FOOD[item]);
   return true;
 }
 
@@ -208,6 +234,8 @@ export function doAct(g, id) {
   if (id === 'work') g.min = B.workUntil;
   else pass(g, a.minutes);
   give(g, a);
+  if (/breakfast|dinner/.test(id) && g.house.includes('kitchen')) give(g, { energy: 6 });
+  if (id === 'stretch' && g.house.includes('roller')) give(g, { sore: 7 });
   g.today.acts[id] = (g.today.acts[id] ?? 0) + 1;
   if (id === 'stretch') g.today.stretch++;
   return true;
@@ -267,7 +295,10 @@ export function checkQuests(g) {
       done.push(q);
     }
   let up = 0;
-  for (const q of done) up += addXp(g, q.xp);
+  for (const q of done) {
+    up += addXp(g, q.xp);
+    shop.earn(g, shop.S.earn.quest);
+  }
   return { done, up };
 }
 
@@ -287,6 +318,7 @@ export function trainGain(g, late) {
     let s = 0;
     for (const f in LV.gain[k]) s += LV.gain[k][f] * src[f];
     if (k !== 'recovery' && k !== 'will') s *= tired;
+    s *= shop.effects(g)[k] ?? 1;
     out[k] = Math.min(LV.gain.dayMax, s) * Math.max(0, 1 - g.stats[k] / 105);
   }
   return out;
@@ -298,6 +330,8 @@ export function sleep(g) {
   const trained = t.runKm + t.walkKm * 0.5 + t.bikeKm / 3 >= 1.5;
   g.streak = trained || ses.type === 'rest' ? g.streak + 1 : 0;
   g.idle = trained ? 0 : g.idle + 1;
+  const bonus = g.streak > 0 && g.streak % 7 === 0 ? shop.S.earn.streak7 : 0;
+  if (bonus) shop.earn(g, bonus);
   const gain = trainGain(g, late),
     record = t.longest > g.best.longest + 0.05;
   for (const k in gain) g.stats[k] = clamp(g.stats[k] + gain[k], 1, 100);
@@ -311,6 +345,7 @@ export function sleep(g) {
     walk: t.walkKm,
     bike: t.bikeKm,
     xp: Math.round(t.xp),
+    xu: Math.round(t.xu),
     type: ses.type,
     ok: g.quests[0].done,
     q: g.quests.filter((q) => q.done).length,
@@ -327,6 +362,7 @@ export function sleep(g) {
     rec,
     gain,
     late,
+    bonus,
     rankUp: g.rank > r0 ? LV.ranks[g.rank].name : '',
     review: coach.review(g, { ses, late, record }),
     week: g.day % 7 === 0 ? coach.weekly(g) : null,
@@ -336,17 +372,24 @@ export function sleep(g) {
   // qua đêm
   g.form = clamp(g.form + (trained ? B.form.train : g.idle > B.form.idleAfter ? -B.form.idle : 0));
   g.energy = clamp(
-    g.energy + (late ? B.energy.sleepLate : B.energy.sleep) + 0.15 * g.stats.recovery,
+    g.energy +
+      (late ? B.energy.sleepLate : B.energy.sleep) +
+      0.15 * g.stats.recovery +
+      (g.house.includes('bed') ? 10 : 0),
     B.energy.wakeMin,
     energyMax(g),
   );
-  g.sore = clamp(g.sore - (late ? B.sore.sleepLate : B.sore.sleep) - 0.1 * g.stats.recovery);
+  g.sore = clamp(
+    g.sore - (late ? B.sore.sleepLate : B.sore.sleep) - 0.1 * g.stats.recovery - (g.house.includes('chair') ? 8 : 0),
+  );
   g.food = clamp(g.food - B.food.night, 15);
   g.water = clamp(g.water - B.water.night, 25);
   g.day++;
   g.min = B.wake;
   g.today = today();
-  g.bag = bagFull();
+  const free = bagFull(g);
+  for (const k in free) g.bag[k] = Math.max(g.bag[k] ?? 0, free[k]);
+  g.job = null;
   g.quests = pickQuests(g);
   g.report = report;
   return report;

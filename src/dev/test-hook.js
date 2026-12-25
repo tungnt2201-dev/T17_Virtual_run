@@ -22,7 +22,9 @@ import { hud } from '../ui/hud.js';
 import { setWatch } from '../ui/menu.js';
 import { motion, SimulatedMotion } from '../input/motion.js';
 import { career } from '../game/career.js';
-import { openHome } from '../ui/home.js';
+import { openHome, openMain } from '../ui/home.js';
+import { openPhone, send, dial } from '../ui/phone.js';
+import { KIOSKS } from '../shop/kiosks.js';
 import * as R from '../game/rules.js';
 import { save } from '../storage/index.js';
 import { back } from '../input/native.js';
@@ -70,6 +72,12 @@ export function hook() {
     SimulatedMotion,
     career,
     openHome,
+    openMain,
+    openPhone,
+    send,
+    dial,
+    KIOSKS,
+    pos,
     rules: R,
     save,
     back,
@@ -202,7 +210,6 @@ export function hook() {
     auto(v) {
       state.auto = v;
     },
-    pos,
     get h() {
       return state.heading;
     },

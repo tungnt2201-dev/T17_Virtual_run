@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { Athlete } from '../character/athlete.js';
 import { fix, rand, TABS, PRE } from '../character/wear.js';
+import { BD, KEYS, sizes, normal } from '../character/body.js';
 import { RUNS, WALKS } from '../character/gait.js';
 import { state } from '../state.js';
 import { emit } from '../game/events.js';
@@ -14,7 +15,11 @@ import { sty, dressMe } from '../character/athletes.js';
 import { pos, keys, setSig } from '../game/player.js';
 import { cp } from '../game/camera.js';
 import { size } from '../world/render.js';
-import { ui } from './menu.js';
+import { tone } from '../world/ambience.js';
+import { ui, note } from './menu.js';
+import { career, store } from '../game/career.js';
+import * as shop from '../shop/shop.js';
+import { S as SHOP } from '../shop/shop.js';
 
 export let wd = null;
 const wq = { x: 0, z: 0, h: 0 };
@@ -112,6 +117,41 @@ function makeStudio() {
   rim.castShadow = true;
   tt.add(top, rim, base, led);
   g.add(bg, fl, shd, tt);
+  // thước đo chiều cao, vạch kéo theo đỉnh đầu
+  const ru = new T.Group(),
+    board = new T.Mesh(
+      new T.PlaneGeometry(0.2, 1.1),
+      new T.MeshBasicMaterial({
+        fog: false,
+        toneMapped: false,
+        map: cv(186, 1024, (c) => {
+          c.fillStyle = '#f4f6f1';
+          c.fillRect(0, 0, 186, 1024);
+          c.fillStyle = '#1c2a22';
+          c.font = 'bold 44px sans-serif';
+          for (let h = 91; h < 200; h++) {
+            const y = 1024 * (1 - (h - 90) / 110);
+            c.fillRect(0, y - 1.5, h % 10 ? (h % 5 ? 26 : 44) : 66, h % 10 ? 2 : 4);
+            if (h % 10 === 0) c.fillText(h, 78, y + 16);
+          }
+        }),
+      }),
+    ),
+    post = new T.Mesh(
+      new T.PlaneGeometry(0.03, 1),
+      new T.MeshBasicMaterial({ color: 0xdfe4dd, fog: false, toneMapped: false }),
+    );
+  board.position.y = 1.45;
+  post.position.set(0, 0.42, -0.002);
+  const mk = new T.Mesh(
+    new T.PlaneGeometry(0.62, 0.011).translate(0.31, 0, 0),
+    new T.MeshBasicMaterial({ color: 0xd23b2e, fog: false, toneMapped: false }),
+  );
+  mk.position.z = 0.003;
+  ru.add(board, post, mk);
+  g.add(ru);
+  g.ru = ru;
+  g.mk = mk;
   g.tt = tt;
   g.visible = false;
   scene.add(g);
@@ -171,8 +211,27 @@ export function openWd(home = false) {
   ui();
 }
 
+// Nhập vai: đồ chưa mua chỉ để thử. Rời phòng thay đồ thì trả lại món chưa mua và ghi bộ đang mặc
+const shopping = () => career.on && !!career.g;
+const cart = () => (shopping() ? shop.missing(career.g, state.look) : []);
+function putBack() {
+  const g = career.g,
+    o = { ...state.look };
+  for (const x of cart()) o[x.slot] = g.eq[x.slot];
+  state.look = fix(o);
+  for (const x of cart()) state.look[x.slot] = SHOP.start.eq[x.slot];
+  return dressMe();
+}
+function settle() {
+  if (!shopping()) return;
+  if (cart().length) putBack();
+  career.g.eq = shop.eqOf(state.look);
+  store();
+}
+
 export function closeWd() {
   if (!wd) return;
+  if (!wd.home) settle();
   if (wd.from && !wd.home) {
     emit('wearDone');
     return;
@@ -217,6 +276,7 @@ export function wdStep(dt) {
   const w = wd;
   w.t += dt;
   state.mode = w.g === 3 ? 'bike' : 'run';
+  if (w.home) w.g = w.main ? 2 : 0;
   const v = [0, 1.35, 3.05, 4.6][w.g];
   state.speed = 0;
   if (w.g === 3) {
@@ -259,7 +319,7 @@ export function wdStep(dt) {
       }
     } else w.rs = 0;
   }
-  const pT = P ? (mn ? 118 : H * (w.home ? 0.6 : 0.5)) : 0,
+  const pT = P ? (mn ? 118 : w.home ? $('hm').offsetHeight : H * 0.5) : 0,
     wT = P || mn ? 0 : Math.min(420, W * 0.46);
   w.ph = w.ph === null ? pT : ease(w.ph, pT, 9, dt);
   w.pw = w.pw === undefined ? wT : ease(w.pw, wT, 9, dt);
@@ -269,8 +329,10 @@ export function wdStep(dt) {
     bb = 58,
     vh = (H - ph2 - tb - bb) / H,
     vw2 = (W - pw) / W;
-  let cy = top * 0.455,
-    h = top * 1.22;
+  // toàn thân: khung hình cố định để thấy cao thấp thật
+  const T0 = 1.75;
+  let cy = T0 * 0.455,
+    h = Math.max(T0, top) * 1.22;
   if (!mn) {
     if (face) {
       cy = B ? 1.42 * state.bikeM.G.k : top * 0.87;
@@ -305,6 +367,15 @@ export function wdStep(dt) {
   studio.position.set(pos.x, pos.y, pos.z);
   studio.tt.scale.set(w.R, 1, w.R);
   studio.tt.rotation.y = state.heading;
+  {
+    const ru = studio.ru,
+      sx = Math.cos(w.az),
+      sz = -Math.sin(w.az);
+    ru.visible = !B && !w.main && (w.home || !/Mặt|Mũ|Phụ|Áo|Quần|Giày/.test(T1));
+    ru.position.set(-sx * 0.66 - sz * -0.5, 0.022, -sz * 0.66 - sx * 0.5);
+    ru.rotation.y = w.az;
+    studio.mk.position.y = top;
+  }
   const ce = Math.cos(w.el),
     se = Math.sin(w.el);
   cam.position.set(
@@ -335,7 +406,10 @@ export function wdSet(k, v) {
   else state.look = { ...state.look, [k]: v };
   if (k === 'g' && v === 'f' && /^short/.test(state.look.hair)) state.look.hair = 'pony';
   if (k === 'g' && v === 'm' && /pony|bun|long|braid|bangs/.test(state.look.hair)) state.look.hair = 'short2';
-  if (k === 'g') state.look.h = v === 'f' ? 162 : 174;
+  if (k === 'g') state.look.h = BD[v].avg;
+  // đổi giới tính hoặc kiểu cơ thể thì số đo về chuẩn của kiểu đó
+  if (k === 'g' || k === 'body' || k === '_std') for (const n of KEYS) delete state.look['m_' + n];
+  delete state.look._std;
   state.look = fix(state.look);
   if (/^(run|walk|step|arm|knee|lean)$/.test(k)) {
     state.gs = sty(state.look);
@@ -343,7 +417,10 @@ export function wdSet(k, v) {
     if (k === 'run') wd.g = 2;
     if (k === 'walk') wd.g = 1;
     save.set('look', state.look);
-  } else dressMe();
+  } else
+    dressMe().then(() => {
+      if (wd && !wd.home) figure();
+    });
   if (/^(bike|bikec|helm|helmc)$/.test(k)) wd.g = 3;
   if (/^hat/.test(k) && wd.g === 3) wd.g = 0;
 }
@@ -371,7 +448,7 @@ export function wdUI() {
       let h = '';
       const L = typeof t === 'function' ? t(state.look) : chipT[t] ? chipT[t]() : t;
       if (Array.isArray(L))
-        h = `<div class="ch${k === '_pre' ? ' gr' : ''}">${L.map(([a, b]) => `<button data-k2="${k}" data-v="${a}" aria-pressed="${a == v}">${b}</button>`).join('')}</div>`;
+        h = `<div class="ch${k === '_pre' ? ' gr' : ''}">${L.map(([a, b]) => `<button data-k2="${k}" data-v="${a}" aria-pressed="${a == v}">${b}${tag(k, a)}</button>`).join('')}</div>`;
       else if (t === 'col' || t === 'sw')
         h = `<div class="ch cl">${r[3]
           .map((c) => {
@@ -380,21 +457,52 @@ export function wdUI() {
           })
           .join('')}</div>`;
       else if (t === 'tog')
-        h = `<div class="ch"><button data-k2="${k}" data-v="1" data-n="1" aria-pressed="${!!v}">Có</button><button data-k2="${k}" data-v="0" data-n="1" aria-pressed="${!v}">Không</button></div>`;
-      else if (t === 'range') {
+        h = `<div class="ch"><button data-k2="${k}" data-v="1" data-n="1" aria-pressed="${!!v}">Có${tag(k, 1)}</button><button data-k2="${k}" data-v="0" data-n="1" aria-pressed="${!v}">Không</button></div>`;
+      else if (t === 'cm') {
+        const c = sizes(state.look)[k.slice(2)],
+          n = normal(state.look.g, state.look.body, state.look.h)[k.slice(2)];
+        h = `<div class="rg"><input type="range" data-r="${k}" data-u=" cm" min="${r[3]}" max="${r[4]}" step="${r[5]}" value="${c}" aria-label="${l}"><output>${rgT(c, ' cm')}</output></div><small>Chuẩn: ${rgT(n, ' cm')}</small>`;
+      } else if (t === 'range') {
         const [, , , a, b, s, u] = r;
         h = `<div class="rg"><input type="range" data-r="${k}" data-u="${u}" min="${a}" max="${b}" step="${s}" value="${v}" aria-label="${l}"><output>${rgT(v, u)}</output></div>`;
       }
       return `<div class="rw">${l ? `<b>${l}</b>` : ''}${h}</div>`;
     })
     .join('');
+  if (/Người|Số đo/.test(TABS[wd.tab][0])) {
+    el.insertAdjacentHTML('afterbegin', '<div class="fg" id="fg"></div>');
+    figure();
+  }
   el.scrollTop = y;
   el.querySelectorAll('.ch').forEach((e, i) => {
     if (xs[i]) e.scrollLeft = xs[i];
   });
+  const L = cart(),
+    n = L.reduce((a, x) => a + x.price, 0);
+  $('wq2').textContent = L.length ? 'Bỏ ra' : 'Ngẫu nhiên';
+  $('wx').textContent = L.length ? `Mua ${L.length} món: ${n.toLocaleString('vi-VN')} xu` : 'Xong';
+  $('wxu').hidden = !shopping();
+  if (shopping())
+    $('wxu').textContent =
+      `Bạn có ${Math.floor(career.g.xu).toLocaleString('vi-VN')} xu` +
+      (n > career.g.xu ? `, thiếu ${Math.ceil(n - career.g.xu).toLocaleString('vi-VN')}` : '');
 }
+const tag = (k, v) =>
+  shopping() && SHOP.wear[k] && !shop.owned(career.g, k, v)
+    ? `<small>${shop.price(k, v).toLocaleString('vi-VN')} xu</small>`
+    : '';
 
-const rgT = (v, u) => (u === '%' ? Math.round(v * 100) + '%' : u === '°' ? (v * 9).toFixed(0) + '°' : v + u);
+// Tóm tắt vóc dáng: chiều cao, cân nặng ước tính từ thể tích, BMI
+function figure() {
+  const f = state.me?.data.fig,
+    o = state.look,
+    el = $('fg');
+  if (!f || !el) return;
+  const bmi = f.kg / (o.h / 100) ** 2;
+  el.innerHTML = `<b>${o.h} cm · khoảng ${Math.round(f.kg)} kg · BMI ${bmi.toFixed(1).replace('.', ',')}</b><span>Ngực ${Math.round(f.m.nguc)} · Eo ${Math.round(f.m.eo)} · Mông ${Math.round(f.m.mong)}</span><button data-k2="_std" data-v="1">Về số đo chuẩn</button>`;
+}
+const rgT = (v, u) =>
+  u === '%' ? Math.round(v * 100) + '%' : u === '°' ? (v * 9).toFixed(0) + '°' : String(v).replace('.', ',') + u;
 $('wr').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b || !wd || b.id === 'wh' || b.closest('#wa')) return;
@@ -417,10 +525,17 @@ $('wr').addEventListener('click', (e) => {
   } else if (d.g) wd.g = +d.g;
   else if (d.k2) wdSet(d.k2, d.n ? +d.v : d.v);
   else if (b.id === 'wx') {
-    closeWd();
-    return;
+    const L = cart();
+    if (!L.length) return closeWd();
+    if (shop.buyWear(career.g, state.look)) {
+      career.g.eq = shop.eqOf(state.look);
+      store();
+      [1568, 2093].forEach((f, i) => tone(f, 0.06, 0.25, i * 0.07));
+      note('Đã mua, bạn đang mặc luôn', 2000);
+    } else note('Chưa đủ xu. Bấm Bỏ ra để trả lại đồ đang thử', 2600);
   } else if (b.id === 'wq2') {
-    wdSet('_pre', '?');
+    if (cart().length) putBack();
+    else wdSet('_pre', '?');
   }
   wdUI();
 });
@@ -430,7 +545,7 @@ $('wr').addEventListener('input', (e) => {
   const v = +e.target.value;
   e.target.nextElementSibling.textContent = rgT(v, e.target.dataset.u);
   clearTimeout(wdR);
-  wdR = setTimeout(() => wdSet(r, v), r === 'h' ? 120 : 0);
+  wdR = setTimeout(() => wdSet(r, v), /^(h|m_)/.test(r) ? 120 : 0);
 });
 {
   const el = rd.domElement,

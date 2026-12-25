@@ -1,4 +1,5 @@
-"""So bản mới với legacy/: cùng hạt ngẫu nhiên, cùng thao tác -> phải cùng vị trí, cùng ảnh.
+"""So bản mới với legacy/: cùng hạt ngẫu nhiên, cùng thao tác -> phải cùng vị trí.
+Từ giai đoạn 3 không so ảnh nữa: cơ thể, chiều cao người và ki-ốt đã đổi có chủ ý.
 Không gồm rẽ bằng tay: độ nhạy lái đã đổi có chủ ý (xem tests/unit/steer.test.js)."""
 import pathlib,sys,json,base64
 import numpy as np,cv2
@@ -22,6 +23,6 @@ with sync_playwright() as p:
     a,ea=chay(p,R/'legacy/CongVien_CauGiay_demo.html');b,eb=chay(p,R/'dist/T17_Virtual_run.html')
 sai=0
 for(n,x,i),(_,y,j)in zip(a,b):
-    d=max(abs(u-v)for u,v in zip(x,y));q=float(np.abs(i.astype(int)-j).mean());ok=d<1e-6 and q<.05 and i.std()>5;sai+=not ok
+    d=max(abs(u-v)for u,v in zip(x,y));q=float(np.abs(i.astype(int)-j).mean());ok=d<1e-6 and i.std()>5 and j.std()>5;sai+=not ok
     print(f"{'OK ' if ok else 'SAI'} {n:24s} lệch số {d:.2e}  lệch ảnh {q:.4f}/255  v={y[3]:.2f} d={y[4]:.1f}")
 print('lỗi trang:',ea,eb);sys.exit(bool(sai or eb))

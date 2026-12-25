@@ -50,7 +50,7 @@ test('tốc độ: tăng theo chỉ số, giảm khi mệt và thiếu nước',
   g.energy = 100; g.water = 10; assert.ok(R.speedK(g, false) < fit);
 });
 test('ăn uống: chuối có hạn, bữa sáng một lần, đúng giờ', () => {
-  const g = plain(); g.energy = 50;
+  const g = plain(); g.energy = 50; g.bag.banana = 2;
   assert.ok(R.eat(g, 'banana') && R.eat(g, 'banana'));
   assert.equal(R.eat(g, 'banana'), false);
   assert.equal(g.energy, 70);

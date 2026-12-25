@@ -1,6 +1,8 @@
 // Cầu nối giữa luật chơi (rules.js) và phần 3D: nhận chuyển động, việc vừa xảy ra; tự lưu; báo tin cho giao diện.
 import * as R from './rules.js';
 import * as coach from '../coach/coach.js';
+import * as chat from '../coach/chat.js';
+import { S as SHOP } from '../shop/shop.js';
 import { save } from '../storage/index.js';
 import { on, emit } from './events.js';
 
@@ -28,6 +30,7 @@ export function init(enabled) {
 }
 export function create(opt) {
   career.g = R.newGame(opt);
+  chat.push(career.g, chat.welcome(career.g), 0, R.clock(career.g.min));
   store();
 }
 export function goOut() {
@@ -57,7 +60,8 @@ function rewards(n) {
   const g = career.g,
     c = R.checkQuests(g);
   n += c.up;
-  for (const q of c.done) say(q.id === 'coach' ? coach.live(g, 'done') : `Xong nhiệm vụ: ${q.text}. +${q.xp} XP`);
+  for (const q of c.done)
+    say(q.id === 'coach' ? coach.live(g, 'done') : `Xong nhiệm vụ: ${q.text}. +${q.xp} XP, +${SHOP.earn.quest} xu`);
   if (c.done.length) (store(), emit('quest'));
   if (n) (say(`Lên cấp ${g.level}! Năng lượng tối đa ${R.energyMax(g)}`, 5000), emit('level'), store());
 }
@@ -78,7 +82,9 @@ export function frame(dt, m, v, top, bike, walk, scale) {
     if (k && !(cueAt[k] > cueClock())) {
       cueAt[k] = cueClock() + 100;
       cueT = 0;
-      say(coach.live(g, k), 5200);
+      const t = coach.live(g, k);
+      say(t, 5200);
+      emit('voice', t);
     }
   }
   if (saveT > 15) store();
@@ -110,6 +116,7 @@ export function act(id) {
 }
 export function sleep() {
   const r = R.sleep(career.g);
+  for (const t of chat.morning(career.g)) chat.push(career.g, t, 0, R.clock(career.g.min));
   store();
   return r;
 }
