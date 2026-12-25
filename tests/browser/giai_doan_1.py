@@ -13,7 +13,7 @@ with sync_playwright() as p:
     c=b.new_context(viewport={'width':390,'height':760},has_touch=True);pg=c.new_page();e=[];net=[]
     pg.on('pageerror',lambda x:e.append(str(x)));pg.on('request',lambda r:net.append(r.url) if r.url.startswith('http') and '127.0.0.1' not in r.url else None)
     wait=lambda:pg.wait_for_function("document.title==='ready'",timeout=240000)
-    pg.add_init_script("if(!sessionStorage.x){sessionStorage.x=1;localStorage.cvt='2';localStorage.cvw2='0'}")
+    pg.add_init_script("if(location.host&&!sessionStorage.x){sessionStorage.x=1;localStorage.cvt='2';localStorage.cvw2='0'}")
     pg.goto(U+'#test=1&q=0');wait()
     ok('giữ cài đặt của bản cũ',pg.evaluate("document.querySelector('#tod').textContent")=='Hoàng hôn')
     r=pg.evaluate("()=>{const A=APP;A.set({mode:'run',v:0});const d=A.dist();A.motion.use(new A.SimulatedMotion(t=>t<60?{speed:2.8,heartRate:150}:{}));A.go(1/30,1800);const a=[A.dist()-d,A.speed,A.motion.last.heartRate,A.motion.last.distance];A.go(1/30,150);return[...a,A.speed]}")

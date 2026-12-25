@@ -13,6 +13,8 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
+        <!-- Vùng tai thỏ trên WebView cũ không vẽ tới được: cùng màu nền game thay vì trắng -->
+        <item name="android:windowBackground">@color/nen</item>
     </style>
 
 
