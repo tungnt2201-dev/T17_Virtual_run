@@ -16,7 +16,9 @@ adb install -r "$APK" || { echo "::warning::Không cài được APK"; exit 1; }
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -G 8M; adb logcat -c
 adb shell am start -W -n $PK/com.t17.virtualrun.MainActivity
-for i in $(seq 100); do adb logcat -d | grep -qE "T17 (sẵn sàng|lỗi)" && break; sleep 3; done
+sleep 12
+adb forward tcp:9222 localabstract:webview_devtools_remote_$(adb shell pidof $PK | tr -d '\r')
+node scripts/webview.mjs 100 260
 R=$(adb logcat -d | grep -oE "T17 (sẵn sàng|lỗi).*" | head -1)
 sleep 15; shot 1; A=$(fg)
 adb shell input swipe 540 1300 540 1290 2500; sleep 3
