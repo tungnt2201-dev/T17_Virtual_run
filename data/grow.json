@@ -1,0 +1,7 @@
+{
+  "level": 25,
+  "run": 21,
+  "share": 0.7,
+  "cm": { "vai": -0.8, "nguc": -1, "eo": 9, "mong": 5, "tay": 0.6, "dui": 2.4, "bapchan": -0.8 },
+  "gait": { "step": 0.92, "knee": 0.84, "arm": 0.88, "lean": -0.15 }
+}

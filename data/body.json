@@ -1,0 +1,36 @@
+{
+  "note": "Số đo cm ở chiều cao chuẩn ref; chiều cao khác thì vòng nhân (h/ref)^0.6, vai nhân (h/ref).",
+  "keys": {
+    "vai": { "name": "Rộng vai", "min": 34, "max": 50 },
+    "nguc": { "name": "Vòng ngực", "min": 74, "max": 118 },
+    "eo": { "name": "Vòng eo", "min": 56, "max": 110 },
+    "mong": { "name": "Vòng mông", "min": 78, "max": 115 },
+    "tay": { "name": "Vòng bắp tay", "min": 20, "max": 42 },
+    "dui": { "name": "Vòng giữa đùi", "min": 36, "max": 64 },
+    "bapchan": { "name": "Vòng bắp chân", "min": 28, "max": 44 }
+  },
+  "m": {
+    "ref": 170, "avg": 170, "sd": 5, "min": 155, "max": 195,
+    "types": {
+      "slim": { "name": "Gầy", "from": { "slim": 1 }, "cm": [39.5, 86, 69, 86, 24.5, 44, 33.5] },
+      "run": { "name": "Chạy bền", "from": { "slim": 0.6, "fit": 0.4 }, "cm": [40.5, 88, 71, 88, 25.5, 47, 35.5] },
+      "fit": { "name": "Cân đối", "from": { "fit": 1 }, "cm": [41.5, 91, 75, 91, 28, 49, 36.5] },
+      "cyc": { "name": "Cua-rơ", "from": { "fit": 0.7, "slim": 0.3 }, "cm": [40.5, 89, 73, 94, 26.5, 53, 38.5] },
+      "swim": { "name": "Bơi lội", "from": { "fit": 0.4, "muscle": 0.6 }, "add": { "lung": 0.5 }, "cm": [44.5, 99, 76, 92, 31, 50, 37] },
+      "muscle": { "name": "Thể hình", "from": { "muscle": 1 }, "add": { "lung": 0.5, "nguc2": 0.6 }, "cm": [45, 105, 79, 96, 36, 55, 39] },
+      "plump": { "name": "Đậm người", "from": { "plump": 1 }, "cm": [42.5, 101, 93, 103, 32, 54, 39] }
+    }
+  },
+  "f": {
+    "ref": 158, "avg": 158, "sd": 4.5, "min": 145, "max": 182,
+    "types": {
+      "slim": { "name": "Gầy", "from": { "slim": 1 }, "cm": [35, 78, 60, 83, 22, 42, 31.5] },
+      "run": { "name": "Chạy bền", "from": { "slim": 0.6, "fit": 0.4 }, "cm": [35.5, 80, 63, 86, 23.5, 45, 33.5] },
+      "fit": { "name": "Cân đối", "from": { "fit": 1 }, "cm": [36, 83, 66, 90, 25, 48, 34] },
+      "cyc": { "name": "Cua-rơ", "from": { "fit": 1 }, "cm": [36, 83, 66, 94, 25, 51, 36.5] },
+      "swim": { "name": "Bơi lội", "from": { "fit": 0.4, "muscle": 0.6 }, "add": { "lung": 0.35 }, "cm": [39.5, 88, 67, 90, 27.5, 48.5, 34.5] },
+      "muscle": { "name": "Thể hình", "from": { "muscle": 1 }, "add": { "lung": 0.35 }, "cm": [39, 90, 68, 93, 30, 51.5, 36.5] },
+      "plump": { "name": "Đậm người", "from": { "plump": 1 }, "cm": [37.5, 96, 83, 103, 30, 55, 38] }
+    }
+  }
+}

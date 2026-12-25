@@ -1,6 +1,9 @@
 node_modules/
+www/
+dist/
 legacy/v8/b.js
-legacy/v8/*.jpg
+*.jpg
+!docs/*.jpg
 __pycache__/
 *.apk
 *.aab

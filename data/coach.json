@@ -1,0 +1,67 @@
+{
+  "goals": { "5": { "name": "5 km", "cap": 40 }, "10": { "name": "10 km", "cap": 55 }, "21": { "name": "21 km", "cap": 75 }, "42": { "name": "42 km", "cap": 95 } },
+  "voices": ["Nhẹ nhàng", "Thẳng thắn", "Vui"],
+  "seasonWeeks": 8,
+  "firstWeekKm": 18,
+  "growth": 1.08,
+  "taper": 0.6,
+  "warnGrowth": 0.1,
+  "easyShare": 0.8,
+  "weeks": {
+    "3": ["easy", "rest", "tempo", "rest", "rest", "long", "rest"],
+    "4": ["easy", "rest", "tempo", "rest", "bike", "long", "rest"],
+    "5": ["easy", "tempo", "rest", "easy", "bike", "long", "rest"]
+  },
+  "share": { "easy": 0.28, "tempo": 0.27, "long": 0.45 },
+  "bikeKm": 10,
+  "sessions": {
+    "easy": { "name": "Chạy nhẹ", "xp": 40, "how": "Giữ ▲ một nhịp, đừng bứt tốc." },
+    "tempo": { "name": "Chạy có tốc độ", "xp": 50, "how": "Khởi động nhẹ, rồi chạy nhanh khoảng một phần ba quãng đường." },
+    "long": { "name": "Chạy dài", "xp": 60, "how": "Chậm và đều. Nhớ uống nước giữa đường." },
+    "bike": { "name": "Đạp xe", "xp": 40, "how": "Đạp đều để chân được nghỉ." },
+    "rest": { "name": "Nghỉ", "xp": 20, "how": "Giãn cơ một lần, ngủ sớm. Nghỉ cũng là tập." }
+  },
+  "tempoFastShare": 0.3,
+  "live": {
+    "tooFast": ["Hôm nay là bài nhẹ, bạn giảm một chút nhé.", "Nhanh quá. Bài hôm nay là chạy nhẹ.", "Từ từ thôi, có ai đuổi đâu!"],
+    "goFast": ["Khởi động xong rồi, bạn thử nhanh hơn một đoạn nhé.", "Đủ ấm rồi. Tăng tốc đi.", "Máy nóng rồi, bung chân thôi!"],
+    "thirsty": ["Bạn sắp thiếu nước, ghé vòi hoặc uống điện giải nhé.", "Thiếu nước. Uống ngay.", "Khô như ngói rồi, uống nước đi!"],
+    "hungry": ["Bụng đói rồi, bạn ăn quả chuối nhé.", "Đói rồi. Ăn chuối đi.", "Bụng đang đánh trống kìa, chuối đâu?"],
+    "low": ["Năng lượng còn ít, bạn chậm lại và về dần nhé.", "Năng lượng dưới 20. Về thôi.", "Sắp cạn pin, tìm đường về nhà nào!"],
+    "empty": ["Hết sức rồi, mình đi bộ về nhé.", "Hết năng lượng, chỉ còn đi bộ.", "Hết pin! Giờ dạo bộ ngắm cảnh thôi."],
+    "sore": ["Chân đang rất mỏi, hôm nay dừng ở đây nhé.", "Chân quá mỏi. Tập thêm không lên sức.", "Chân biểu tình rồi, cho nó nghỉ!"],
+    "done": ["Xong bài hôm nay rồi, bạn làm tốt lắm.", "Đủ bài hôm nay.", "Xong bài! Vẽ thêm vòng nữa hay về ăn?"],
+    "late": ["Khuya rồi, về ngủ để hồi phục nhé.", "Sau 22 giờ ngủ hồi ít hơn. Về đi.", "Công viên sắp thành phim ma, về ngủ thôi!"]
+  },
+  "good": {
+    "done": ["Bạn làm đúng bài hôm nay.", "Đúng bài.", "Đúng bài, chuẩn như đồng hồ!"],
+    "restOk": ["Bạn nghỉ đúng lúc, cơ thể đang mạnh lên.", "Nghỉ đúng ngày.", "Nằm mà vẫn mạnh lên, sướng chưa!"],
+    "steady": ["Nhịp chạy rất đều.", "Giữ nhịp tốt.", "Nhịp đều như trống trường!"],
+    "long": ["Đây là lần chạy liền dài nhất của bạn: {x} km.", "Kỷ lục chạy liền mới: {x} km.", "Kỷ lục mới {x} km, khao đi!"],
+    "moved": ["Bạn vẫn ra ngoài vận động, thế là quý.", "Có tập là có tiến.", "Có ra khỏi nhà là thắng rồi!"],
+    "none": ["Mai mình bắt đầu lại nhẹ nhàng nhé.", "Hôm nay chưa tập.", "Hôm nay sofa thắng, mai gỡ!"]
+  },
+  "fix": {
+    "tooFast": ["Bài nhẹ mà {x}% là chạy nhanh. Lần sau chậm hơn để chân kịp hồi.", "{x}% chạy nhanh trong bài nhẹ. Chậm lại.", "Bài nhẹ mà bạn chạy nhanh {x}%, để dành sức hôm khác nhé!"],
+    "tempoShort": ["Bài tốc độ cần thêm đoạn nhanh, bạn mới có {x} km.", "Thiếu đoạn nhanh: mới {x} km.", "Mới bung {x} km nhanh, còn giấu nghề à?"],
+    "short": ["Còn thiếu {x} km so với bài.", "Thiếu {x} km.", "Nợ {x} km, cho trả góp!"],
+    "over": ["Bạn tập vượt bài khá nhiều, mai nhẹ thôi nhé.", "Vượt bài {x}%. Mai giảm.", "Hăng quá, vượt bài {x}%! Mai hãm lại."],
+    "restBroken": ["Hôm nay là ngày nghỉ, chân cần được nghỉ thật.", "Ngày nghỉ mà vẫn chạy {x} km.", "Ngày nghỉ mà lén chạy {x} km nhé!"],
+    "sore": ["Chân mỏi {x}/100, mai nên nghỉ hoặc đạp nhẹ.", "Mỏi {x}/100. Mai nghỉ.", "Mỏi {x}/100, mai cho chân nghỉ phép!"],
+    "water": ["Bạn để cơ thể thiếu nước, nhớ uống giữa buổi.", "Thiếu nước. Uống sớm hơn.", "Lần sau uống nước trước khi hóa cá khô!"],
+    "late": ["Bạn ngủ muộn nên hồi ít hơn.", "Ngủ muộn, hồi kém.", "Cú đêm hồi sức kém lắm!"],
+    "ok": ["Cứ giữ như vậy.", "Không có gì phải sửa.", "Không chê vào đâu được!"]
+  },
+  "week": {
+    "jump": "Quãng đường tăng {x}%, vượt mức an toàn 10%. Tuần tới giữ nguyên.",
+    "down": "Quãng đường giảm {x}% so với tuần trước.",
+    "steady": "Quãng đường thay đổi {x}%, trong mức an toàn.",
+    "hard": "Chỉ {x}% quãng đường là chạy nhẹ, nên khoảng 80%.",
+    "easyOk": "{x}% quãng đường là chạy nhẹ, tỷ lệ tốt.",
+    "missed": "Bạn bỏ {x} buổi, nên giảm số buổi trong mục tiêu hoặc tập ngắn hơn.",
+    "full": "Bạn tập đủ mọi buổi trong giáo án.",
+    "taper": "Tuần tới là tuần giảm tải trước khi khép mùa.",
+    "first": "Tuần đầu tiên đã xong, đây là mốc để so các tuần sau."
+  },
+  "note": "Lời khuyên dành cho nhân vật trong game, không thay cho tư vấn luyện tập ngoài đời."
+}
