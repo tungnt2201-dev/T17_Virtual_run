@@ -1,6 +1,7 @@
 import * as M from '../maps/cau-giay.js';
 import * as G from '../world/geo.js';
 import { state } from '../state.js';
+import { save } from '../storage/index.js';
 import { $, QN, TOD } from '../world/core.js';
 import { setTod } from '../world/sky.js';
 import { paths } from '../world/solids.js';
@@ -28,6 +29,8 @@ export const ui = () => {
   $('mute').setAttribute('aria-pressed', snd.mute);
   $('mu').textContent = snd.mute ? 'Tắt' : 'Bật';
   $('pd').textContent = PN[state.pads];
+  $('fp').textContent = save.get('fps', true) ? 'Hiện' : 'Ẩn';
+  $('fps').hidden = !save.get('fps', true);
   $('how').innerHTML = HOW[state.pads === 1 ? 1 : 0];
   document.body.classList.remove('p0', 'p1', 'p2');
   document.body.classList.add('p' + state.pads);
@@ -56,9 +59,7 @@ export function showUse() {
 const WN = ['Lớn', 'Gọn', 'Ẩn'];
 state.watch = 1;
 const saveW = () => {
-  try {
-    localStorage.setItem('cvw2', state.watch);
-  } catch {}
+  save.set('watch', state.watch);
   setWatch();
 };
 export const setWatch = () => {
@@ -86,9 +87,7 @@ export const act = {
   pads() {
     state.pads = (state.pads + 1) % 3;
     setSig(0);
-    try {
-      localStorage.setItem('cvp', state.pads);
-    } catch {}
+    save.set('pads', state.pads);
   },
   mode() {
     if (state.rest) return;
@@ -153,9 +152,7 @@ export const act = {
   },
   ql() {
     state.quality = (state.quality + 1) % 3;
-    try {
-      localStorage.setItem('cvq', state.quality);
-    } catch {}
+    save.set('quality', state.quality);
     location.hash = 'q=' + state.quality;
     location.reload();
   },
@@ -163,6 +160,9 @@ export const act = {
     snd.start();
     snd.mute = !snd.mute;
     snd.save();
+  },
+  fps() {
+    save.set('fps', !save.get('fps', true));
   },
   sigL() {
     setSig(sig < 0 ? 0 : -1);
@@ -200,13 +200,18 @@ export const act = {
   },
 };
 export const tip = () => {
-  let n = 0;
-  try {
-    n = +(localStorage.getItem('cvh') || 0);
-    localStorage.setItem('cvh', n + 1);
-  } catch {}
+  const n = +save.get('tips', 0);
+  save.set('tips', n + 1);
   if (n > 2 || !matchMedia('(pointer:coarse)').matches) return;
   $('tip').innerHTML = HOW[state.pads === 1 ? 1 : 0];
   setTimeout(() => $('tip').classList.add('on'), 1500);
   setTimeout(() => $('tip').classList.remove('on'), 11000);
+};
+// Dòng nhắc ngắn, dùng chung khung với phần hướng dẫn
+let noteT = 0;
+export const note = (text, ms) => {
+  $('tip').textContent = text;
+  $('tip').classList.add('on');
+  clearTimeout(noteT);
+  noteT = setTimeout(() => $('tip').classList.remove('on'), ms);
 };

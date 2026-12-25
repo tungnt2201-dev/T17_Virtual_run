@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { state } from '../state.js';
+import { save } from '../storage/index.js';
 import { NU, TOD, SUN, HAZE, ZEN, rd, scene, sun } from './core.js';
 import { water } from './water.js';
 import { setLights } from './effects.js';
@@ -56,9 +57,7 @@ let envRT;
 let skyRT;
 export function setTod(i) {
   state.tod = i;
-  try {
-    localStorage.setItem('cvt', i);
-  } catch {}
+  save.set('tod', i);
   const t = TOD[i];
   SUN.set(...t.sun).normalize();
   HAZE.setRGB(...t.hz);

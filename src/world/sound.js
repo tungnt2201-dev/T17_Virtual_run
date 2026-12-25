@@ -1,3 +1,4 @@
+import { save } from '../storage/index.js';
 import { G as g, SR } from './gen.js';
 import V from '../../assets/voices.json';
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)),
@@ -12,17 +13,13 @@ export class Sound {
     this.vol = 0.8;
     this.car = 0.5;
     this.mute = false;
-    try {
-      const s = JSON.parse(localStorage.getItem('cvs') || '{}');
-      this.vol = s.v ?? 0.8;
-      this.car = s.c ?? 0.5;
-      this.mute = !!s.m;
-    } catch {}
+    const s = save.get('sound', {});
+    this.vol = s.v ?? 0.8;
+    this.car = s.c ?? 0.5;
+    this.mute = !!s.m;
   }
   save() {
-    try {
-      localStorage.setItem('cvs', JSON.stringify({ v: this.vol, m: this.mute, c: this.car }));
-    } catch {}
+    save.set('sound', { v: this.vol, m: this.mute, c: this.car });
     this.applyVol();
   }
   applyVol() {

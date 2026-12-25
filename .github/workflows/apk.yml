@@ -1,0 +1,75 @@
+name: APK
+on:
+  push:
+    branches: [main, 'giai-doan-*']
+    paths-ignore: ['docs/**', '**.md', 'legacy/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      ANDROID_USER_HOME: /home/runner/.android
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run sync
+      # Giữ nguyên khóa ký bản thử giữa các lần build để cài đè được
+      - uses: actions/cache@v6
+        with:
+          path: ~/.android/debug.keystore
+          key: debug-keystore-v1
+      - name: Build APK thử
+        working-directory: android
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+      - name: Build APK chính thức (khi đã có khóa ký trong Secrets)
+        working-directory: android
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then echo "Chưa có khóa ký, bỏ qua"; exit 0; fi
+          export KEYSTORE_FILE="$RUNNER_TEMP/release.jks"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_FILE"
+          ./gradlew assembleRelease --no-daemon --stacktrace
+          rm -f "$KEYSTORE_FILE"
+      - name: Gom file và kiểm tra dung lượng
+        run: |
+          mkdir out
+          cp android/app/build/outputs/apk/debug/app-debug.apk out/T17_Virtual_run_thu.apk
+          R=android/app/build/outputs/apk/release/app-release.apk
+          if [ -f "$R" ]; then cp "$R" out/T17_Virtual_run.apk; fi
+          ls -l out
+          for f in out/*.apk; do
+            S=$(stat -c %s "$f"); [ "$S" -lt 31457280 ] || { echo "$f vượt 30 MB"; exit 1; }
+          done
+          cp dist/T17_Virtual_run.html out/
+      - uses: actions/upload-artifact@v7
+        with: { name: T17_Virtual_run, path: out/, retention-days: 30 }
+      - name: Đưa lên mục Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BR: ${{ github.ref_name }}
+        run: |
+          T=ban-thu; [ "$BR" = main ] || T="ban-thu-$BR"
+          gh release delete "$T" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$T" out/* --prerelease --target "$GITHUB_SHA" --title "Bản thử $BR #$GITHUB_RUN_NUMBER" \
+            --notes "Tải T17_Virtual_run_thu.apk về điện thoại Android 8 trở lên và mở để cài. Build từ $GITHUB_SHA."

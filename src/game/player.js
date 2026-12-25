@@ -3,6 +3,8 @@ import * as M from '../maps/cau-giay.js';
 import * as G from '../world/geo.js';
 import { Athlete } from '../character/athlete.js';
 import { state } from '../state.js';
+import { save } from '../storage/index.js';
+import { motion } from '../input/motion.js';
 import { $, PI, NU, U, TOD } from '../world/core.js';
 import { paths, lake, axN, axis, solids } from '../world/solids.js';
 import { actors } from '../npc/crowd.js';
@@ -108,11 +110,12 @@ export function step(dt) {
   const B = state.mode === 'bike';
   let up = keys.up,
     tn = Math.max(-1, Math.min(1, (keys.left ? 1 : 0) - (keys.right ? 1 : 0) - state.joyX));
-  const brk = keys.brake || (keys.db && state.speed > 0.05),
-    dn = keys.down || (keys.db && (state.speed < -0.05 || revT > 0.5));
+  const ext = motion.source.external; // tốc độ đến từ cảm biến hoặc file: bỏ qua ga và phanh, tự lái
+  const brk = !ext && (keys.brake || (keys.db && state.speed > 0.05)),
+    dn = !ext && (keys.down || (keys.db && (state.speed < -0.05 || revT > 0.5)));
   revT = keys.db && !brk ? revT + dt : 0;
   autoSig(dt, B, tn);
-  if (state.auto && !brk) {
+  if ((state.auto || ext) && !brk) {
     if (!dn) up = true;
     if (!tn) {
       const L = (state.auto === 2 ? M.ring : paths[0]).pts;
@@ -148,19 +151,12 @@ export function step(dt) {
   }
   const max = MAXV() * SLOW[state.mode][state.surf],
     cruise = state.auto && !keys.up ? max * (B ? 0.62 : state.pace ? 0.82 : 0.72) : max;
-  if (state.speed > max + 0.05) state.speed -= Math.min(state.speed - max, 3.2 * dt);
-  if (brk) state.speed += (state.speed > 0 ? -1 : 1) * Math.min(Math.abs(state.speed), (B ? 6.5 : 5) * dt);
-  else if (dn) {
-    if (state.speed > 0.02) state.speed = Math.max(0, state.speed - (B ? 2.4 : 2) * dt);
-    else state.speed = Math.max(-0.9, state.speed - 1.6 * dt);
-  } else if (up) {
-    if (state.speed < cruise)
-      state.speed = Math.min(
-        cruise,
-        state.speed + (state.speed < 0 ? 3 : (B ? 2.1 : 1.7) * (1 - (0.6 * Math.max(0, state.speed)) / max)) * dt,
-      );
-    else state.speed -= Math.min(state.speed - cruise, 1.2 * dt);
-  } else state.speed -= Math.sign(state.speed) * Math.min(Math.abs(state.speed), (B ? 0.45 : 1.6) * dt);
+  const m0 = motion.update(dt, { speed: state.speed, bike: B, max, cruise, up, down: dn, brake: brk });
+  if (ext) {
+    // mất tín hiệu thì chậm dần rồi dừng
+    state.speed = m0.speed === null ? ease(state.speed, 0, 2, dt) : Math.max(0, m0.speed);
+    up = state.speed > 0.05;
+  } else state.speed = m0.speed;
   braking = !!(brk || dn) && Math.abs(state.speed) > 0.05;
   steer += (tn - steer) * Math.min(1, dt * 6);
   const v = Math.abs(state.speed),
@@ -295,7 +291,5 @@ export function rider(dt) {
   }
 }
 
-try {
-  state.watch = +(localStorage.getItem('cvw2') ?? 1) % 3;
-  state.pads = +(localStorage.getItem('cvp') || 0) % 3;
-} catch {}
+state.watch = +save.get('watch', 1) % 3;
+state.pads = +save.get('pads', 0) % 3;

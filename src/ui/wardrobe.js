@@ -3,6 +3,7 @@ import { Athlete } from '../character/athlete.js';
 import { fix, rand, TABS, PRE } from '../character/wear.js';
 import { RUNS, WALKS } from '../character/gait.js';
 import { state } from '../state.js';
+import { save } from '../storage/index.js';
 import { $, PI, TOD, SUN, rd, scene, cam, sun } from '../world/core.js';
 import { setTod } from '../world/sky.js';
 import { axis } from '../world/solids.js';
@@ -139,9 +140,7 @@ export function openWd() {
   setSig(0);
   if (state.tod >= 2) {
     setTod(1);
-    try {
-      localStorage.setItem('cvt', wd.b.tod);
-    } catch {}
+    save.set('tod', wd.b.tod);
   }
   studio ??= makeStudio();
   const w = wd;
@@ -321,9 +320,7 @@ export function wdSet(k, v) {
     state.me.style(state.gs);
     if (k === 'run') wd.g = 2;
     if (k === 'walk') wd.g = 1;
-    try {
-      localStorage.setItem('cvl', JSON.stringify(state.look));
-    } catch {}
+    save.set('look', state.look);
   } else dressMe();
   if (/^(bike|bikec|helm|helmc)$/.test(k)) wd.g = 3;
   if (/^hat/.test(k) && wd.g === 3) wd.g = 0;

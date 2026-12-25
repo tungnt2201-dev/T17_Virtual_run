@@ -2,16 +2,14 @@ import * as T from 'three';
 import * as X from './tex.js';
 import { THREE_NU } from '../character/athlete.js';
 import { state } from '../state.js';
+import { save } from '../storage/index.js';
 
 export const $ = (i) => document.getElementById(i);
 export const { rnd, seed } = X;
 export const PI = Math.PI;
 const touch = matchMedia('(pointer:coarse)').matches;
 export const q = new URLSearchParams(location.hash.slice(1));
-let store = null;
-try {
-  store = localStorage.getItem('cvq');
-} catch {}
+const store = save.get('quality');
 export const QN = ['Nhẹ', 'Vừa', 'Cao'];
 state.quality = +(q.get('q') ?? store ?? (touch ? 1 : 2));
 export const Q = [
@@ -96,9 +94,7 @@ export const TOD = [
   },
 ];
 state.tod = 0;
-try {
-  state.tod = +(localStorage.getItem('cvt') || 0) % 4;
-} catch {}
+state.tod = +save.get('tod', 0) % 4;
 export const SUN = new T.Vector3(...TOD[state.tod].sun).normalize();
 export const HAZE = new T.Color(...TOD[state.tod].hz);
 export const ZEN = new T.Vector3(...TOD[state.tod].zn);

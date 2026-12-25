@@ -5,6 +5,7 @@ import { makeBike } from './bike.js';
 import { Edge } from '../ui/bike-computer.js';
 import { build, fix, DEF } from './wear.js';
 import { state } from '../state.js';
+import { save } from '../storage/index.js';
 import { U, scene, cam, std } from '../world/core.js';
 import { CHR, CT } from './assets.js';
 import { paths, plaza } from '../world/solids.js';
@@ -144,7 +145,7 @@ export function athletes() {
 // người chơi: dựng lại mỗi khi đổi đồ
 state.look = DEF;
 try {
-  state.look = fix(JSON.parse(localStorage.getItem('cvl') || '{}'));
+  state.look = fix(save.get('look', {}));
 } catch {
   state.look = fix({});
 }
@@ -197,9 +198,7 @@ async function dress1() {
         r.removeFromParent();
         old[0].data.tex.dispose();
       }
-      try {
-        localStorage.setItem('cvl', JSON.stringify(o));
-      } catch {}
+      save.set('look', o);
     } while (dirty);
   } finally {
     busy = false;

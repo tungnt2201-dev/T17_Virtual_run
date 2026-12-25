@@ -18,7 +18,10 @@ await build({
 const html = fs.readFileSync('web/index.html', 'utf8');
 const app = fs.readFileSync('www/app.js', 'utf8');
 fs.writeFileSync('www/index.html', html);
-const one = html.replace('<script src="app.js"></script>', () => `<script>${app.replaceAll('</script', '<\\/script')}</script>`);
+const one = html.replace(
+  '<script src="app.js"></script>',
+  () => `<script>${app.replaceAll('</script', '<\\/script')}</script>`,
+);
 if (one === html) throw new Error('Không thấy thẻ script trong web/index.html');
 fs.writeFileSync('dist/T17_Virtual_run.html', one);
 console.log(`www/app.js ${(app.length / 1048576).toFixed(1)} MB · dist/T17_Virtual_run.html`);
