@@ -29,6 +29,7 @@ import './ui/menu.js';
 import { state } from './state.js';
 import './input/native.js';
 import { save } from './storage/index.js';
+import './ui/home.js';
 import { hook } from './dev/test-hook.js';
 import { $, q, tick, U } from './world/core.js';
 import { CHR, CT, loadImg } from './character/assets.js';
@@ -51,6 +52,8 @@ import { wd, wdStep } from './ui/wardrobe.js';
 import { post, size, perf, setPerf, draw } from './world/render.js';
 import { mini, hud } from './ui/hud.js';
 import { ui, setWatch, tip } from './ui/menu.js';
+import { career, init } from './game/career.js';
+import { openHome } from './ui/home.js';
 
 (async () => {
   try {
@@ -90,6 +93,7 @@ import { ui, setWatch, tip } from './ui/menu.js';
     animate(0, true);
     rider(0);
     ppl.flush();
+    init(q.has('test') ? q.has('career') : save.get('career', true));
     ui();
     setWatch();
     $('edge').appendChild(state.edge.canvas);
@@ -110,7 +114,8 @@ import { ui, setWatch, tip } from './ui/menu.js';
     camera(0);
     rider(0);
     draw();
-    tip();
+    if (career.on) openHome();
+    else tip();
     save.set('loading', false);
     console.info('T17 sẵn sàng sau ' + Math.round(performance.now()) + ' ms');
     $('load').classList.add('off');

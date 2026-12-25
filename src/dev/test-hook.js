@@ -21,6 +21,9 @@ import { draw } from '../world/render.js';
 import { hud } from '../ui/hud.js';
 import { setWatch } from '../ui/menu.js';
 import { motion, SimulatedMotion } from '../input/motion.js';
+import { career } from '../game/career.js';
+import { openHome } from '../ui/home.js';
+import * as R from '../game/rules.js';
 import { save } from '../storage/index.js';
 import { back } from '../input/native.js';
 
@@ -65,6 +68,9 @@ export function hook() {
     },
     motion,
     SimulatedMotion,
+    career,
+    openHome,
+    rules: R,
     save,
     back,
     get auto2() {

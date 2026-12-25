@@ -18,8 +18,9 @@ rd.domElement.addEventListener('webglcontextrestored', () => location.reload());
 
 let last = -1e9;
 export function back() {
-  if (wd) return (closeWd(), 'wardrobe');
-  for (const id of ['sum', 'sheet']) if ($(id).classList.contains('open')) return ($(id).classList.remove('open'), id);
+  if (wd && !wd.home) return (closeWd(), 'wardrobe');
+  for (const id of ['sum', 'sheet', 'day'])
+    if ($(id).classList.contains('open')) return ($(id).classList.remove('open'), id);
   const now = performance.now();
   if (now - last < 2500) return 'exit';
   last = now;

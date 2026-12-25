@@ -73,10 +73,11 @@ export class Edge {
     this.v = o.v;
     this.flash = Math.max(0, this.flash - dt);
     if (this.rec) {
-      this.t += o.v > 0.3 ? dt : 0;
-      this.d += o.d;
+      const k = o.k || 1; // giờ trong game trôi nhanh hơn giờ thật
+      this.t += o.v > 0.3 ? dt * k : 0;
+      this.d += o.d * k;
       this.max = Math.max(this.max, o.v);
-      this.hrS += this.hr * (o.v > 0.3 ? dt : 0);
+      this.hrS += this.hr * (o.v > 0.3 ? dt * k : 0);
       const l = this.trail[this.trail.length - 1];
       if (!l || Math.hypot(o.x - l[0], o.z - l[1]) > 2) {
         this.trail.push([o.x, o.z]);

@@ -2,6 +2,7 @@ import * as M from '../maps/cau-giay.js';
 import { stand, wave, gait, sit, scoot } from './people.js';
 import { Athlete } from '../character/athlete.js';
 import { state } from '../state.js';
+import { emit } from '../game/events.js';
 import { PI, U } from '../world/core.js';
 import { groundY } from '../world/solids.js';
 import { setVw, seen, pack } from '../world/plants.js';
@@ -428,6 +429,11 @@ export function ring() {
       dodge(a, -fz * s, fx * s, 1.4, 3.2);
     }
     if (first || Math.random() < 0.35) a.waveT = t + 1.7;
+    // mỗi người chỉ tính một lời chào trong 20 giây
+    if (first && !(a.metT > t)) {
+      a.metT = t + 20;
+      emit('greet');
+    }
     first = false;
   }
   for (const b of flock) if (Math.hypot(b.x - pos.x, b.z - pos.z) < 9) b.scare = 1;

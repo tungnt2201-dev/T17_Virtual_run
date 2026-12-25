@@ -12,11 +12,12 @@ import { spot, useSpot } from '../game/rest.js';
 import { sig, pos, reset, setSig } from '../game/player.js';
 import { FLY } from '../game/camera.js';
 import { openWd } from './wardrobe.js';
+import { career } from '../game/career.js';
 
 const VN = ['Sau lưng', 'Người lái', 'Bên cạnh'];
 const PN = ['Gọn', 'Đầy đủ', 'Ẩn hết'];
 const HOW = [
-  '<b>Vuốt nhanh lên</b>: nhảy, trèo rào<br><b>Chạm vào cảnh</b>: chuông, gọi người<br><b>Giữ và kéo</b>: đi, rẽ, kéo xuống để phanh',
+  '<b>Vuốt nhanh lên</b>: nhảy, trèo rào<br><b>Chạm vào cảnh</b>: chuông, chào người<br><b>Giữ và kéo</b>: đi, rẽ, kéo xuống để phanh<br><b>Kéo cao</b> hoặc <b>bấm đúp ▲ rồi giữ</b>: chạy nhanh',
   '<b>Vuốt nhanh lên</b>: nhảy, trèo rào · <b>Chạm vào cảnh</b>: chuông, gọi người',
 ];
 export const ui = () => {
@@ -29,6 +30,7 @@ export const ui = () => {
   $('mute').setAttribute('aria-pressed', snd.mute);
   $('mu').textContent = snd.mute ? 'Tắt' : 'Bật';
   $('pd').textContent = PN[state.pads];
+  $('cr').textContent = career.on ? 'Nhập vai' : 'Tự do';
   $('sn').textContent = ['Êm', 'Vừa', 'Nhanh'][state.sens];
   $('fp').textContent = save.get('fps', true) ? 'Hiện' : 'Ẩn';
   $('fps').hidden = !save.get('fps', true);
@@ -175,6 +177,7 @@ export const act = {
     setSig(sig > 0 ? 0 : 1);
   },
   menu() {
+    $('day').classList.remove('open');
     $('sheet').classList.toggle('open');
   },
   rec() {

@@ -1,5 +1,6 @@
 import { Athlete } from '../character/athlete.js';
 import { state } from '../state.js';
+import { emit } from './events.js';
 import { PI, U } from '../world/core.js';
 import { groundY } from '../world/solids.js';
 import { FN } from '../world/plants.js';
@@ -81,6 +82,7 @@ export function useSpot() {
       s: 0,
       q: [fxx, fzz, h],
     };
+    emit('climb');
     if (window.APP) APP.climbs = (APP.climbs || 0) + 1;
     return;
   }
@@ -186,7 +188,11 @@ export function resting(dt) {
         R.t = 0;
         R.wt && R.wt.stop();
         R.wt = null;
+        emit('tap');
       }
+    } else if (R.t > 6 && !R.paid) {
+      R.paid = true;
+      emit('sit');
     } else if (keys.up || keys.down || keys.left || keys.right) {
       R.p = 'up';
       R.t = 0;

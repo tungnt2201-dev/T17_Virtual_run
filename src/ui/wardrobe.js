@@ -3,6 +3,7 @@ import { Athlete } from '../character/athlete.js';
 import { fix, rand, TABS, PRE } from '../character/wear.js';
 import { RUNS, WALKS } from '../character/gait.js';
 import { state } from '../state.js';
+import { emit } from '../game/events.js';
 import { save } from '../storage/index.js';
 import { $, PI, TOD, SUN, rd, scene, cam, sun } from '../world/core.js';
 import { setTod } from '../world/sky.js';
@@ -117,9 +118,11 @@ function makeStudio() {
   return g;
 }
 
-export function openWd() {
+export function openWd(home = false) {
   if (state.rest || wd || air) return;
   wd = {
+    home, // đang ở màn hình Nhà
+    from: home, // mở phòng thay đồ từ Nhà: xong thì về Nhà
     tab: 0,
     an: 0.45,
     g: 0,
@@ -163,12 +166,17 @@ export function openWd() {
   rd.toneMappingExposure = TOD[1].exp;
   $('wr').classList.remove('min');
   document.body.classList.add('wd');
+  document.body.classList.toggle('home', home);
   wdUI();
   ui();
 }
 
 export function closeWd() {
   if (!wd) return;
+  if (wd.from && !wd.home) {
+    emit('wearDone');
+    return;
+  }
   const b = wd.b;
   state.scale = wd.sc;
   size();
@@ -186,9 +194,23 @@ export function closeWd() {
   state.stopK = 1;
   cam.clearViewOffset();
   setTod(b.tod);
-  document.body.classList.remove('wd');
+  document.body.classList.remove('wd', 'home');
   state.eT = 1;
   ui();
+}
+
+const swap = (home) => {
+  wd.home = home;
+  wd.g = 0;
+  wd.z = 1;
+  wd.spin = true;
+  document.body.classList.toggle('home', home);
+};
+export const showHome = () => swap(true);
+export function showWear() {
+  swap(false);
+  $('wr').classList.remove('min');
+  wdUI();
 }
 
 export function wdStep(dt) {
@@ -210,8 +232,8 @@ export function wdStep(dt) {
   const H = innerHeight,
     W = innerWidth,
     P = W < H,
-    mn = $('wr').classList.contains('min'),
-    T1 = TABS[w.tab][0],
+    mn = !w.home && $('wr').classList.contains('min'),
+    T1 = w.home ? '' : TABS[w.tab][0],
     B = w.g === 3,
     top = state.me.data.top,
     face = /Mặt|Mũ|Phụ/.test(T1);
@@ -237,7 +259,7 @@ export function wdStep(dt) {
       }
     } else w.rs = 0;
   }
-  const pT = P ? (mn ? 118 : H * 0.5) : 0,
+  const pT = P ? (mn ? 118 : H * (w.home ? 0.6 : 0.5)) : 0,
     wT = P || mn ? 0 : Math.min(420, W * 0.46);
   w.ph = w.ph === null ? pT : ease(w.ph, pT, 9, dt);
   w.pw = w.pw === undefined ? wT : ease(w.pw, wT, 9, dt);

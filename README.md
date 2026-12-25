@@ -21,10 +21,12 @@ Mỗi lần đẩy mã, GitHub Actions kiểm tra, build APK, mở thử trên m
 - `src/main.js`: khởi động và vòng lặp; `src/state.js`: biến nhiều module cùng ghi
 - `src/world`, `src/maps`: cảnh vật, bản đồ
 - `src/character`, `src/npc`: nhân vật, trang phục, người trong công viên
-- `src/game`: di chuyển, va chạm, nghỉ, góc nhìn
+- `src/game`: di chuyển, va chạm, nghỉ, góc nhìn; `rules.js` là luật chơi thuần, `career.js` nối luật với phần 3D
+- `src/coach`: huấn luyện viên
+- `data/*.json`: mọi con số và câu chữ của luật chơi (năng lượng, cấp, nhiệm vụ, giáo án); sửa ở đây rồi chạy `npm test`
 - `src/input`: nút, cử chỉ, `motion.js` (đầu vào chuyển động chung), phần riêng cho điện thoại
 - `src/storage`: file lưu có phiên bản
-- `src/ui`: tùy chọn, đồng hồ, phòng thay đồ
+- `src/ui`: màn hình Nhà, tùy chọn, đồng hồ, phòng thay đồ
 - `tests/unit`: chạy bằng `npm test`; `tests/browser`: cần Python, Playwright, OpenCV, numpy
 - `legacy/`: bản web v8 để đối chiếu; `docs/PROMPT.md`: kế hoạch; `docs/KHOA_KY.md`: tạo khóa ký
 

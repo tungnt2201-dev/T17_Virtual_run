@@ -1,0 +1,30 @@
+{
+  "max": 30,
+  "xpBase": 100,
+  "xpStep": 40,
+  "ranks": [
+    { "name": "Tập sự", "level": 1, "run": 0 },
+    { "name": "Phong trào", "level": 6, "run": 2 },
+    { "name": "Nghiệp dư", "level": 12, "run": 5 },
+    { "name": "Bán chuyên", "level": 19, "run": 10 },
+    { "name": "Vận động viên", "level": 25, "run": 21 }
+  ],
+  "stats": {
+    "endurance": { "name": "Sức bền", "how": "Chạy dài, đạp xa" },
+    "speed": { "name": "Tốc độ", "how": "Chạy nhanh" },
+    "legs": { "name": "Sức chân", "how": "Nhảy, trèo, đạp xe" },
+    "tech": { "name": "Kỹ thuật", "how": "Chạy nhẹ, giữ nhịp đều" },
+    "recovery": { "name": "Hồi phục", "how": "Ngủ đủ, giãn cơ" },
+    "will": { "name": "Ý chí", "how": "Xong nhiệm vụ, giữ chuỗi ngày" }
+  },
+  "statStart": 10,
+  "gain": {
+    "dayMax": 2,
+    "endurance": { "runKm": 0.15, "bikeKm": 0.05 },
+    "speed": { "fastKm": 0.6, "easyKm": 0.03, "bikeFastKm": 0.12 },
+    "legs": { "jumps": 0.05, "climbs": 0.15, "bikeKm": 0.05, "runKm": 0.03 },
+    "tech": { "easyKm": 0.07, "steadyMin": 0.02 },
+    "recovery": { "slept": 0.35, "stretch": 0.2, "sits": 0.1 },
+    "will": { "quests": 0.25, "streakDay": 0.15 }
+  }
+}

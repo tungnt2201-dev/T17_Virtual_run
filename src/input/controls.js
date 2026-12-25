@@ -4,6 +4,7 @@ import { snd } from '../world/ambience.js';
 import { jump } from '../game/physics.js';
 import { keys } from '../game/player.js';
 import { joySteer } from './steer.js';
+import { career } from '../game/career.js';
 import { FLY } from '../game/camera.js';
 import { wd, closeWd } from '../ui/wardrobe.js';
 import { ui, act } from '../ui/menu.js';
@@ -38,6 +39,7 @@ addEventListener('keydown', (e) => {
     return;
   }
   const k = km[e.code];
+  if (e.key === 'Shift') career.fast = true;
   if (k) {
     keys[k] = true;
     state.intro = Math.max(state.intro, FLY);
@@ -68,6 +70,7 @@ addEventListener('keydown', (e) => {
 });
 addEventListener('keyup', (e) => {
   const k = km[e.code];
+  if (e.key === 'Shift') career.fast = false;
   if (k) {
     keys[k] = false;
     document.querySelector(`[data-k=${k}]`)?.classList.remove('down');
@@ -75,7 +78,9 @@ addEventListener('keyup', (e) => {
 });
 addEventListener('blur', () => {
   for (const k in keys) keys[k] = false;
+  career.fast = false;
 });
+let upAt = -1e9; // lần bấm nút tiến trước, để nhận bấm đúp
 document.querySelectorAll('[data-k]').forEach((b) => {
   const k = b.dataset.k;
   b.addEventListener('pointerdown', (e) => {
@@ -84,6 +89,11 @@ document.querySelectorAll('[data-k]').forEach((b) => {
       b.setPointerCapture(e.pointerId);
     } catch {}
     keys[k === 'down' && state.pads !== 1 ? 'db' : k] = true;
+    if (k === 'up') {
+      career.fast = e.timeStamp - upAt < 380;
+      upAt = e.timeStamp;
+      b.classList.toggle('fast', career.fast && career.out);
+    }
     b.classList.add('down');
     state.intro = Math.max(state.intro, FLY);
   });
@@ -91,6 +101,8 @@ document.querySelectorAll('[data-k]').forEach((b) => {
     b.addEventListener(n, () => {
       keys[k] = false;
       if (k === 'down') keys.db = false;
+      if (k === 'up') career.fast = false;
+      b.classList.remove('fast');
       b.classList.remove('down');
     });
   b.oncontextmenu = (e) => e.preventDefault();
@@ -113,12 +125,13 @@ document.querySelectorAll('[data-a]').forEach((b) =>
   const rel = () => {
     own = null;
     state.joyX = 0;
-    keys.up = keys.db = false;
+    keys.up = keys.db = career.fast = false;
     joy.style.display = 'none';
   };
   el.addEventListener('pointerdown', (e) => {
     if (wd) return;
     $('sheet').classList.remove('open');
+    $('day').classList.remove('open');
     P.set(e.pointerId, { x: e.clientX, y: e.clientY, t: e.timeStamp, m: 0 });
     try {
       el.setPointerCapture(e.pointerId);
@@ -142,6 +155,8 @@ document.querySelectorAll('[data-a]').forEach((b) =>
       state.joyX = joySteer(dx);
       keys.up = dy < 26;
       keys.db = dy > 48;
+      career.fast = dy < -80;
+      joy.classList.toggle('fast', career.fast && career.out);
     }
   });
   const end = (e) => {

@@ -1,4 +1,5 @@
 import { state } from '../state.js';
+import { emit } from './events.js';
 import { PI, U } from '../world/core.js';
 import { actors, npcB } from '../npc/crowd.js';
 import { snd, surface } from '../world/ambience.js';
@@ -129,6 +130,7 @@ export function jump(p) {
   jSide = -jSide;
   snd.shot('out', 0.5, 1.25);
   snd.shot('step' + state.surf, 0.6, 1.15);
+  emit('jump');
   if (window.APP) APP.jumps = (APP.jumps || 0) + 1;
 }
 

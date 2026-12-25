@@ -1,6 +1,6 @@
 // File lưu: một khóa JSON có số phiên bản. Mỗi lần đổi cấu trúc: tăng VERSION và thêm một bước vào STEPS.
 export const KEY = 't17vr';
-export const VERSION = 1;
+export const VERSION = 2;
 
 // Khóa rời của bản web v8 trở về trước -> tên mới
 const OLD = { cvq: 'quality', cvt: 'tod', cvl: 'look', cvs: 'sound', cvw2: 'watch', cvp: 'pads', cvh: 'tips' };
@@ -8,7 +8,10 @@ const OLD = { cvq: 'quality', cvt: 'tod', cvl: 'look', cvs: 'sound', cvw2: 'watc
 const isObj = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
 
 // STEPS[n] nâng dữ liệu từ phiên bản n lên n+1
-const STEPS = [(d) => ({ v: 1, settings: isObj(d.settings) ? d.settings : {} })];
+const STEPS = [
+  (d) => ({ v: 1, settings: isObj(d.settings) ? d.settings : {} }),
+  (d) => ({ ...d, v: 2, game: null }), // 2: thêm nhân vật
+];
 
 export function upgrade(data) {
   let d = isObj(data) ? data : {};
@@ -64,6 +67,11 @@ export function createSave(storage) {
     get: (name, def) => data.settings[name] ?? def,
     set(name, value) {
       data.settings[name] = value;
+      return write();
+    },
+    game: () => data.game,
+    setGame(g) {
+      data.game = g;
       return write();
     },
     exportText: () => JSON.stringify(data),

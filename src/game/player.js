@@ -5,6 +5,7 @@ import { Athlete } from '../character/athlete.js';
 import { state } from '../state.js';
 import { save } from '../storage/index.js';
 import { motion } from '../input/motion.js';
+import { career, live, topSpeed, frame, EASY, TIME } from './career.js';
 import { SENS, holdSteer, smoothSteer, yawRate } from '../input/steer.js';
 import { $, PI, NU, U, TOD } from '../world/core.js';
 import { paths, lake, axN, axis, solids } from '../world/solids.js';
@@ -123,11 +124,11 @@ export function step(dt) {
   if ((state.auto || ext) && !brk) {
     if (!dn) up = true;
     if (!tn) {
-      const L = (state.auto === 2 ? M.ring : paths[0]).pts;
+      const P = (state.auto === 2 ? M.ring : paths[0]).pts;
       let b = 1e9,
         k = 0;
-      for (let i = 0; i < L.length; i += 2) {
-        const d = (L[i][0] - pos.x) ** 2 + (L[i][1] - pos.z) ** 2;
+      for (let i = 0; i < P.length; i += 2) {
+        const d = (P[i][0] - pos.x) ** 2 + (P[i][1] - pos.z) ** 2;
         if (d < b) {
           b = d;
           k = i;
@@ -146,7 +147,7 @@ export function step(dt) {
         }
       }
       avo = ease(avo, av, 3, dt);
-      const w0 = L[(k + (b > 60 ? 2 : 7)) % L.length],
+      const w0 = P[(k + (b > 60 ? 2 : 7)) % P.length],
         w = [w0[0] + Math.cos(state.heading) * avo, w0[1] - Math.sin(state.heading) * avo],
         h = Math.atan2(-(w[0] - pos.x), -(w[1] - pos.z));
       let e = h - state.heading;
@@ -155,8 +156,16 @@ export function step(dt) {
       self = true;
     }
   }
-  const max = MAXV() * SLOW[state.mode][state.surf],
-    cruise = state.auto && !keys.up ? max * (B ? 0.62 : state.pace ? 0.82 : 0.72) : max;
+  const L = live(),
+    full = MAXV() * SLOW[state.mode][state.surf],
+    max = L && !ext ? topSpeed(full, B) : full,
+    // nhập vai: giữ nút là chạy đều, bấm đúp rồi giữ (hoặc kéo tay lên cao) mới chạy nhanh
+    cruise =
+      state.auto && !keys.up
+        ? max * (B ? 0.62 : state.pace ? 0.82 : 0.72)
+        : L && !career.fast && !state.pace
+          ? max * EASY
+          : max;
   const m0 = motion.update(dt, { speed: state.speed, bike: B, max, cruise, up, down: dn, brake: brk });
   if (ext) {
     // mất tín hiệu thì chậm dần rồi dừng
@@ -203,6 +212,8 @@ export function step(dt) {
   }
   collide(dt);
   dist += m;
+  const k = L && !ext ? TIME : 1;
+  if (L) frame(dt, m, v, ext ? topSpeed(full, B) : max, B, !B && !!state.pace, k);
   state.wheel += state.speed * dt;
   time += v > 0.3 ? dt : 0;
   lean += ((B ? steer * v * 0.04 : 0) - lean) * Math.min(1, dt * 5);
@@ -218,7 +229,7 @@ export function step(dt) {
     state.vS += (v - state.vS) * Math.min(1, dt * 7);
     if (v > 0.02) state.runT += (dt * state.speed) / Athlete.stride(state.vS, state.gs);
   }
-  state.edge.tick(dt, { v, mode: state.mode, max, up, d: m, x: pos.x, z: pos.z, h: state.heading, sig });
+  state.edge.tick(dt, { k, v, mode: state.mode, max, up, d: m, x: pos.x, z: pos.z, h: state.heading, sig });
 }
 
 export function setSig(v) {
