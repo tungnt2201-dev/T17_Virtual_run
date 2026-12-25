@@ -9,6 +9,8 @@ export const { rnd, seed } = X;
 export const PI = Math.PI;
 const touch = matchMedia('(pointer:coarse)').matches;
 export const q = new URLSearchParams(location.hash.slice(1));
+// Lần trước dựng cảnh dở dang (máy yếu, hết bộ nhớ): lần này mở ở mức Nhẹ
+if (save.get('loading', false) && !q.has('q')) save.set('quality', 0);
 const store = save.get('quality');
 export const QN = ['Nhẹ', 'Vừa', 'Cao'];
 state.quality = +(q.get('q') ?? store ?? (touch ? 1 : 2));

@@ -16,14 +16,14 @@ adb install -r "$APK" || { echo "::warning::Không cài được APK"; exit 1; }
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -G 8M; adb logcat -c
 adb shell am start -W -n $PK/com.t17.virtualrun.MainActivity
-sleep 12
+sleep 6
 adb forward tcp:9222 localabstract:webview_devtools_remote_$(adb shell pidof $PK | tr -d '\r')
-node scripts/webview.mjs 100 260
+node scripts/webview.mjs 300
 R=$(adb logcat -d | grep -oE "T17 (sẵn sàng|lỗi).*" | head -1)
 sleep 15; shot 1; A=$(fg)
 adb shell input swipe 540 1300 540 1290 2500; sleep 3
-adb shell input keyevent 4; sleep 1; H=$(fg); sleep 1; shot 2
-adb shell input keyevent 4; adb shell input keyevent 4; sleep 4; X=$(fg)
+adb shell input keyevent 4; sleep 2; H=$(fg); shot 2; sleep 6
+adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 8; X=$(fg)
 CR=$(adb logcat -d -b crash | grep -c "$PK")
 JS=$(adb logcat -d | grep -E "[EW] Capacitor/Console" | cut -c40-260 | sort | uniq -c | head -6 | tr '\n' ' ')
 WV=$(adb shell dumpsys package com.google.android.webview | grep -m1 versionName | tr -d ' ')

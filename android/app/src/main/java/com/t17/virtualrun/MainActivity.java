@@ -1,6 +1,9 @@
 package com.t17.virtualrun;
 
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
+import android.view.View;
 import android.view.WindowManager;
 import androidx.activity.EdgeToEdge;
 import androidx.core.view.WindowCompat;
@@ -14,6 +17,10 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+        // Vùng tai thỏ trên WebView cũ không vẽ tới được: tô cùng màu nền game thay vì để trắng
+        int nen = Color.rgb(0x1d, 0x2b, 0x24);
+        getWindow().setBackgroundDrawable(new ColorDrawable(nen));
+        ((View) getBridge().getWebView().getParent()).setBackgroundColor(nen);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     }
 

@@ -28,6 +28,7 @@ import './ui/menu.js';
 
 import { state } from './state.js';
 import './input/native.js';
+import { save } from './storage/index.js';
 import { hook } from './dev/test-hook.js';
 import { $, q, tick, U } from './world/core.js';
 import { CHR, CT, loadImg } from './character/assets.js';
@@ -53,6 +54,7 @@ import { ui, setWatch, tip } from './ui/menu.js';
 
 (async () => {
   try {
+    if (!q.has('test')) save.set('loading', true);
     await tick('Bầu trời');
     sky();
     await materials();
@@ -109,6 +111,7 @@ import { ui, setWatch, tip } from './ui/menu.js';
     rider(0);
     draw();
     tip();
+    save.set('loading', false);
     console.info('T17 sẵn sàng sau ' + Math.round(performance.now()) + ' ms');
     $('load').classList.add('off');
     setTimeout(() => $('load').remove(), 900);

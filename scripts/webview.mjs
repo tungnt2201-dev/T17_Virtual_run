@@ -52,14 +52,16 @@ const watch = async (name, sec) => {
   return last;
 };
 out.push('GPU ' + (await ev(`(()=>{const g=document.createElement('canvas').getContext('webgl2');const e=g?.getExtension('WEBGL_debug_renderer_info');return g?g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER):'không có WebGL2'})()`, 20000)));
-let r = await watch('Vừa', +process.argv[2] || 100);
-if (r !== 'XONG') {
-  // chuyển mức Nhẹ rồi thử lại; đợi tới khi trang nhận lệnh
-  await ev(`(()=>{const k='t17vr',d=JSON.parse(localStorage.getItem(k)||'{"v":1,"settings":{}}');d.settings.quality=0;localStorage.setItem(k,JSON.stringify(d));location.reload()})()`, 240000);
-  await sleep(4000);
-  try { ws.close(); } catch {}
-  await connect();
-  r = await watch('Nhẹ', +process.argv[3] || 200);
-}
+// Máy ảo không có GPU nên chỉ thử mức Nhẹ
+await ev(`(()=>{const k='t17vr',d=JSON.parse(localStorage.getItem(k)||'{"v":1,"settings":{}}');d.settings.quality=0;d.settings.loading=false;localStorage.setItem(k,JSON.stringify(d));location.reload()})()`, 200000);
+await sleep(5000);
+try { ws.close(); } catch {}
+await connect();
+const r = await watch('Nhẹ', +process.argv[2] || 300);
+// Chờ GPU vẽ xong thật sự, không chỉ JS chạy xong
+const px = `(()=>{const g=document.querySelector('canvas').getContext('webgl2');g.finish();const p=new Uint8Array(4);g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,p);return Math.round(performance.now()/1000)+'s'})()`;
+out.push('vẽ xong ' + (await ev(px, 240000)));
+await sleep(5000);
+out.push('khung hình: ' + (await ev(`document.querySelector('#fps').textContent+' (CPU, không phải FPS thật) · cỡ '+innerWidth+'x'+innerHeight+' · lề an toàn '+getComputedStyle(document.querySelector('#top')).top`, 60000)));
 console.log('::notice::' + out.join('%0A'));
 process.exit(r === 'XONG' ? 0 : 1);
