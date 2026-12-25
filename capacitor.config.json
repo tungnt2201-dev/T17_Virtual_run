@@ -1,0 +1,7 @@
+{
+  "appId": "com.t17.virtualrun",
+  "appName": "T17 Virtual Run",
+  "webDir": "www",
+  "backgroundColor": "#1d2b24",
+  "loggingBehavior": "debug"
+}

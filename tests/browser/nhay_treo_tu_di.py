@@ -1,0 +1,16 @@
+import pathlib
+HTML=(pathlib.Path(__file__).resolve().parents[2]/'dist/T17_Virtual_run.html').as_uri()
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    b=p.chromium.launch(args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
+    pg=b.new_page(viewport={'width':320,'height':400});e=[];pg.on('pageerror',lambda x:e.append(str(x)))
+    pg.goto(HTML+'#test=1&q=1');pg.wait_for_function("document.title==='ready'",timeout=150000)
+    def T(n,js): print(n,'|',pg.evaluate("()=>{const A=APP;A.said=[];A.bumps=0;A.jumps=0;A.climbs=0;A.auto(0);for(const k in A.keys)A.keys[k]=false;"+js+"}"))
+    for m,v in (('run',3.4),('bike',7)):
+        T('nhảy '+m,"A.set({mode:'%s',v:%s,at:A.M.paths[0].pts[200],h:0});JUMP();let mx=0,n=0;for(;n<90;n++){A.sim(.033);mx=Math.max(mx,JP().jy);if(!JP().air)break}return JSON.stringify({cao:mx.toFixed(2),giay:(n*.033).toFixed(2)})"%(m,v))
+        T('bụi cây '+m,"""const all=[...A.cells.values()].flat(),S=all.filter(c=>c.sh&&c.h<1);let ok=0,n=0,bp=0,st=0;for(const c of S.filter((_,i)=>!(i&7))){if(n>=60)break;const an=n*1.7,x=c.x+Math.sin(an)*4,z=c.z+Math.cos(an)*4;if(all.some(o=>!o.sh&&Math.abs((o.x-x)*Math.cos(an)-(o.z-z)*Math.sin(an))<o.r+.7&&Math.hypot(o.x-c.x,o.z-c.z)<7)||all.some(o=>o.sh&&o.h>=1&&Math.hypot(o.x-c.x,o.z-c.z)<7))continue;n++;A.bumps=0;A.set({mode:'%s',v:%s,at:[x,z],h:an});A.keys.up=true;const p0=[A.pos.x,A.pos.z];let ms=9;for(let i=0;i<75;i++){A.sim(.033);ms=Math.min(ms,A.speed)}const d=(p0[0]-A.pos.x)*Math.sin(an)+(p0[1]-A.pos.z)*Math.cos(an);if(d>5)ok++;if(A.bumps)bp++;if(ms<.6)st++}return JSON.stringify({thu:n,qua:ok,va:bp,dung:st,so_bui_thap:S.length,bui_cao:all.filter(c=>c.sh&&c.h>=1).length})"""%(m,v))
+    T('trèo rào',"""const all=[...A.cells.values()].flat(),f=all.filter(c=>c.h===1.55);let ok=0,n=0;const F=A.M.fence;for(let i=5;i<F.length;i+=23){const q=F[i];if(!f.some(c=>Math.hypot(c.x-q[0],c.z-q[1])<.5))continue;const a=F[i+1]||F[0],L=Math.hypot(a[0]-q[0],a[1]-q[1]),nx=-(a[1]-q[1])/L,nz=(a[0]-q[0])/L;for(const s of[1,-1]){A.set({mode:'run',v:0,at:[q[0]+nx*s*.75,q[1]+nz*s*.75],h:Math.atan2(nx*s,nz*s)});for(let k=0;k<8;k++)A.sim(.033);if(!A.spot||A.spot.k!=='climb')continue;n++;const d0=Math.sign((A.pos.x-q[0])*nx+(A.pos.z-q[1])*nz);A.useSpot();let t=0;while(A.rest&&t++<120)A.sim(.033);if(Math.sign((A.pos.x-q[0])*nx+(A.pos.z-q[1])*nz)===-d0)ok++}}return JSON.stringify({thu:n,qua:ok})""")
+    T('đâm rào không trèo',"const F=A.M.fence,q=F[300],a=F[301],L=Math.hypot(a[0]-q[0],a[1]-q[1]),nx=-(a[1]-q[1])/L,nz=(a[0]-q[0])/L;A.set({mode:'run',v:3.4,at:[q[0]+nx*4,q[1]+nz*4],h:Math.atan2(nx,nz)});A.keys.up=true;for(let i=0;i<90;i++)A.sim(.033);return JSON.stringify({cach_rao:((A.pos.x-q[0])*nx+(A.pos.z-q[1])*nz).toFixed(2),nut:document.getElementById('use').textContent})")
+    for r,t in ((1,400),(2,600)):
+        T('tự đi tuyến %d'%r,"A.set({mode:'bike',v:0,at:(%d===2?A.M.ring:A.M.paths[0]).pts[20],h:0});A.auto(%d);const d0=A.dist();let cur=0,mx=0;for(let i=0;i<%d*20;i++){A.sim(.05);if(A.speed<.4){cur+=.05;mx=Math.max(mx,cur)}else cur=0}return JSON.stringify({met:(A.dist()-d0).toFixed(0),dung_lau_nhat:mx.toFixed(1),va:A.bumps,nhay:A.jumps})"%(r,r,t))
+    print('vòng ngoài',pg.evaluate("APP.M.ring.pts.length+' m, '+[...APP.cells.values()].flat().filter(c=>c.h===1.55).length/3+' m rào'"),e);b.close()
